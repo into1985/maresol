@@ -1,12 +1,12 @@
 <script setup lang="ts">
 /* Footer (tõstetud ContactSectionist 2026-11-22, et sama rida oleks ka /privacy-policy lehel):
-   © vasakul (Skippern Yachts AS link → skippern.yachts, sama stiil kui Privacy policy), Privacy policy paremal; hover: joon tuhmub, kiri aktsent, joon --rule. Privacy policy lehel link märgitud aria-current. */
+   © vasakul (Maresol link → maresol.eu, kliendi soov 2026-11-30; Skippern Yachts AS link → skippern.yachts, sama stiil kui Privacy policy), Privacy policy paremal; hover: joon tuhmub, kiri aktsent, joon --rule. Privacy policy lehel link märgitud aria-current. */
 const onPolicy = computed(() => useRoute().path === '/privacy-policy')
 </script>
 
 <template>
   <footer class="foot">
-    <p class="t-note is-soft">© 2026 Maresol, operated by <a href="https://skippern.yachts/" target="_blank" rel="noopener noreferrer">Skippern Yachts AS</a></p>
+    <p class="t-note is-soft">© 2026 <a href="https://maresol.eu/" target="_blank" rel="noopener noreferrer">Maresol</a>, operated by <a href="https://skippern.yachts/" target="_blank" rel="noopener noreferrer">Skippern Yachts AS</a></p>
     <p class="t-note is-soft"><NuxtLink to="/privacy-policy" :aria-current="onPolicy ? 'page' : undefined">Privacy policy</NuxtLink></p>
   </footer>
 </template>

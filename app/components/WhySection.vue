@@ -1,15 +1,17 @@
 <script setup lang="ts">
 /* 2. Why Memoshome (copy uuendatud 2026-11-24) —uus paigutus kasutaja Photoshopi kavandi järgi (2026-11-22), asendas demo G „Pealkiri üle".
-   Suur püstfoto 3 : 4 veergudes 1–4; pealkiri + tekst veergudes 5–9 (vasak serv = Coasti / Homesi püstjoone
+   Suur püstfoto 3 : 4 veergudes 1–4; pealkiri + tekst veergudes 5–10 (vasak serv = Coasti / Homesi püstjoone
    järgne telg: 5. veerg + --gutter); väike ruutfoto 1 : 1 veergudes 11–12.
-   Pealkiri + tekst üks plokk (vahe --head-gap), teksti ja väikese foto alaserv = suure foto alaserv. Kui tekst on
-   fotost kõrgem, venib suur foto rea kõrguseni (vahekast + absoluutne img).
+   Pealkiri + tekst üks plokk (vahe --head-gap), teksti ja väikese foto alaserv = suure foto alaserv. Suur foto hoiab
+   3 : 4 kaadrit (align-self: end); kui tekst on fotost kõrgem, ulatub tekst foto ülaservast kõrgemale (kasutaja 2026-11-30,
+   demo why-width B: kliendi pikem copy, tekstiplokk 5–10, enne 5–9 ja foto venis rea kõrguseni).
    Mõlemad fotod ajutised; kasutaja vahetab väikese foto teemaga sobiva vastu (nt ehitusplats). */
-const lead = 'Buying a home abroad is easier when the people who built it are still there after the sale.'
+const lead = 'A home abroad should come with local support you can count on.'
 const body = [
-  'Memoshome develops and builds its own projects, sells the homes and continues managing the complexes once owners move in. That means there is a local team on the ground who already knows the property, the building and how everything works.',
-  'Since 2000, Memoshome has completed 48 projects in and around Alanya, giving owners something especially valuable when buying abroad: continuity before, during and after the purchase.',
-  'Maresol brings this together for its clients, backed by Skippern Yachts and its experience with long-term ownership and management.'
+  'Buying property in another country is about more than finding the right home. It is about knowing that someone is there to look after it, both before you move in – and long after.',
+  'Memoshome takes responsibility throughout the entire journey. They develop and build their own residential projects, sell the properties and continue managing the residential complexes after completion. This means homeowners benefit from an established local team who knows the buildings, understands the details and is there when needed.',
+  'Since 2000, Memoshome has completed 48 projects in and around Alanya. That experience brings something particularly valuable when buying abroad: continuity, local knowledge and support beyond the purchase itself.',
+  "Maresol brings this experience closer to you, providing an international point of contact and a trusted connection to Memoshome's local team."
 ]
 
 /* Faas 5 (MOTION.md, kinnitatud demo B 2026-11-23): suur foto · pealkiri + tekst · väike foto oma triggeril;
@@ -53,13 +55,13 @@ p { margin-block: 0; }
 .title-lead { margin-top: var(--title-lead); }   /* base.css väärtus; kohalik p-nullimine kirjutas selle üle */
 .why-grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); column-gap: var(--gutter); }
 
-.why-photo { grid-column: 1 / 5; grid-row: 1; position: relative; }
+.why-photo { grid-column: 1 / 5; grid-row: 1; align-self: end; position: relative; }   /* kõrgus = 3 : 4 vahekast, ei veni */
 .why-ratio { display: block; }
 .why-photo img { position: absolute; inset: 0; }
 
 /* pealkiri + tekst üks plokk, joondatud foto alaserva; vaba ruum jääb pealkirja kohale (kasutaja 2026-11-22).
    Vahe pealkiri → oma lõik = --title-lead nagu Homes'is (kasutaja 2026-11-24; enne --head-gap) */
-.why-main { grid-column: 5 / 10; grid-row: 1; padding-left: var(--gutter); display: flex; flex-direction: column; justify-content: flex-end; gap: var(--title-lead); }
+.why-main { grid-column: 5 / 11; grid-row: 1; padding-left: var(--gutter); display: flex; flex-direction: column; justify-content: flex-end; gap: var(--title-lead); }
 
 .why-small { grid-column: 11 / 13; grid-row: 1; align-self: end; aspect-ratio: 1; }
 /* kerimisnihe (useDrift, 2D translate murdosa-pikslites): oma kiht, muidu joonistati foto igal kaadril ümber ja

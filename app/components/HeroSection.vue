@@ -3,7 +3,8 @@
    - foto 4. veerust sektsiooni parema servani, kõrgus foto suhtest 16 : 10 (püstekraanil 3 : 4, oma kaader);
    - ainult pealkiri ulatub taevasse (tint taevas ≥ 5 : 1, scrim'i pole), lõik + Enquire taustal, nupu alaserv = foto alaserv;
    - ≤ 900 px üksteise all: pealkiri kolmel kindlal real (--t-hero täidab rea), lõik, Enquire, foto sisulaiuses. */
-const lead = 'We work with Memoshome, who build homes in Oba and the neighbouring parts of Alanya. Their team is there when you choose and buy, and stays with you after the keys are handed over.'
+/* kliendi tekst kahel real: esimene lause omaette, ülejäänu uuelt realt (2026-11-30) */
+const lead = ['Own a home in Alanya on your terms.', 'Through Memoshome, we make buying property in Turkey simpler, with flexible ownership options, local expertise and support from choosing your home to making the most of it.']
 
 /* Faas 5 (MOTION.md): avang laadimisel — fotomask, pealkiri +.4 s, lead + Enquire +.2 s. Vilkumise kaitse head'i skriptiga. */
 useHead({ script: [{ tagPosition: 'head', innerHTML: INTRO_GUARD }] })
@@ -18,7 +19,7 @@ useHeroMotion(() => (photo.value && h1.value && leadEl.value ? { fig: photo.valu
     <div class="hero-frame">
       <h1 id="hero-title" ref="h1" class="t-display t-hero hero-title">A home in Alanya,<br class="br-m"> and<br class="br-d"> someone to<br class="br-m"> look after it</h1>
       <div ref="leadEl" class="hero-lead">
-        <p class="t-body">{{ lead }}</p>
+        <p class="t-body">{{ lead[0] }}<br>{{ lead[1] }}</p>
         <button class="btn btn--line btn--arrow t-button" type="button" data-enquire><span class="btn-t">Enquire<span class="btn-a" aria-hidden="true">→</span></span></button>
       </div>
       <figure ref="photo" class="hero-photo photo">
