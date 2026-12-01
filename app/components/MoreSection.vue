@@ -4,7 +4,7 @@
    (serv lõikab). Kõrgus sisust, sees üleval/all --sec; ≤ 900 px servast servani. Väike nupusilt aktsendil ~3,6 : 1
    (kasutaja valik). Ground-toonis sektsioon: sec--flush-top (Homes annab --sec), Buying samuti sec--flush-top.
    Testvariandid (0, A, B, C) ja lüliti eemaldatud enne live'i (2026-11-23). */
-const url = 'https://maresol.eu/'
+const url = 'https://maresol.eu/properties'
 
 /* Faas 5 (2026-11-23, muudetud samal päeval kasutaja loal): riba ja märk paigal — värvipind pole foto, maskiga avang
    kuulub ainult fotodele. Liigub ainult sisu: loosung, nupp +0,2 s (sama tekstiavang kui mujal lehel). */
