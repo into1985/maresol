@@ -1,16 +1,15 @@
 <script setup lang="ts">
 /* Faas 2.4 „Choosing a home", A „Astmed" (kasutaja Photoshopi kavand 2026-11-22).
-   Vasakul pealkiri + lead + joon + hinnalause (1–4), püstjoon, paremal kolm veergu; fotod kõrgenevad
-   (1 : 1 → 4 : 5 → 2 : 3), alaservad ühel joonel, fotol teksti pole (kasutaja 2026-11-22); all kategooria + tekst + näide.
+   Vasakul pealkiri + lead + joon + hinnalause (1–4), püstjoon, paremal kaks veergu; fotod kõrgenevad
+   (4 : 5 → 2 : 3), alaservad ühel joonel (kliendi soov 2026-12-01: New homes välja, Villas → houses; demo homes-two A), fotol teksti pole (kasutaja 2026-11-22); all kategooria + tekst + näide.
    Näide-link Maresolile = kohatäide. Testvariandid (0, B, C) ja lüliti eemaldatud enne live'i (2026-11-23). Fotod ajutised. */
 const intro = 'Through Maresol you can choose from new homes Memoshome is still building, where you can buy early and pay in stages, and finished homes across Alanya, ready to use.'
 const kinds = [
   { key: 'sea', lines: ['Apartments by', 'the sea'], text: 'Furnished apartments a short walk from the beach, in complexes with pools and a hamam. Easy to use for a few weeks at a time and, where allowed, to rent out while you are away.', cta: 'View apartments', href: 'https://maresol.eu/properties?propertyTypes=apartment', src: '/images/content/apartments.webp', w: 1254, h: 1254, alt: 'Renda Park, a completed Memoshome residential complex in Oba' },
-  { key: 'view', lines: ['New homes', 'with a view'], text: 'New complexes on the slopes above Oba and the coast, looking out to the Taurus Mountains and the sea, from one-bedroom apartments to garden and penthouse duplexes, many with smart-home systems.', cta: 'View new homes', href: 'https://maresol.eu/properties?propertyTypes=house', src: '/images/content/homes.webp', w: 1122, h: 1402, alt: 'Hermes Garden, a Memoshome residential project in Oba' },
-  { key: 'villa', lines: ['Villas on', 'the hill'], text: 'Private houses above Alanya with their own pools, terraces and views across the coast. Room for family and guests, and enough privacy to feel far from the town below.', cta: 'View villas', href: 'https://maresol.eu/properties?propertyTypes=land', src: '/images/content/villas.webp', w: 971, h: 1619, alt: 'Modern villa with a garden and private pool beside a wooded hillside' },
+  { key: 'villa', lines: ['Villas on', 'the hill'], text: 'Private houses above Alanya with their own pools, terraces and views across the coast. Room for family and guests, and enough privacy to feel far from the town below.', cta: 'View villas', href: 'https://maresol.eu/properties?propertyTypes=house', src: '/images/content/villas.webp', w: 971, h: 1619, alt: 'Modern villa with a garden and private pool beside a wooded hillside' },
 ]
 
-/* Faas 5 (MOTION.md, kasutaja 2026-11-23): pealkiri + lead · joon + hinnalause · kolm fotot rühmana (trigger = kõrgeim foto,
+/* Faas 5 (MOTION.md, kasutaja 2026-11-23): pealkiri + lead · joon + hinnalause · fotod rühmana (trigger = kõrgeim foto,
    vasakult paremale .12 s) · kaartide tekstid rühmana (iga kaart tervikuna). ≤ 900 px kaardid üksteise all → iga foto ja tekst oma triggeril. */
 const root = ref<HTMLElement | null>(null)
 useReveal(() => {
@@ -33,7 +32,7 @@ useReveal(() => {
         <h2 id="homes-title" class="t-h2">Choosing a home</h2>
         <p class="t-lead title-lead">{{ intro }}</p>
         <span class="rule" aria-hidden="true" />
-        <p class="t-body is-soft">Prices range from around €85,000 for a one-bedroom apartment to over €4 million for a villa.</p>
+        <p class="t-body is-soft">Properties are for sale in all price categories and with flexible payment plans.</p>
       </div>
 
       <ul class="kinds a" role="list">
@@ -73,12 +72,11 @@ ul { padding: 0; list-style: none; }
 }
 
 /* „Astmed": fotod kõrgenevad, alaservad ühel joonel */
-.a { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto auto auto auto; column-gap: var(--gutter); }
+.a { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto auto auto; column-gap: var(--gutter); }
 .a-item { display: grid; grid-row: span 4; grid-template-rows: subgrid; }
 .a-top { align-self: end; }
-.a-photo { position: relative; aspect-ratio: 1; }
-.a-item:nth-child(2) .a-photo { aspect-ratio: 4 / 5; }
-.a-item:nth-child(3) .a-photo { aspect-ratio: 2 / 3; }
+.a-photo { position: relative; aspect-ratio: 4 / 5; }
+.a-item:nth-child(2) .a-photo { aspect-ratio: 2 / 3; }
 .a-title { margin-top: var(--gap); }   /* foto → oma nimi: üks kaart (--head-gap oli sektsiooni rolli vahe, mõjus pärast --title-text-i liiga suurena) */
 /* Kaks rida etteantud kohast (kasutaja 2026-11-22: „the hill" teisele reale nagu teistel), aga ainult kui veerg mahutab
    pikima esimese rea („Apartments by" ≈ 6.15 × t-h3; t-h3 on ≤ 1300 px juures 26 px → 160 px). Kitsamas veerus
