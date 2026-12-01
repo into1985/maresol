@@ -6,7 +6,7 @@
    3 : 4 kaadrit (align-self: end); kui tekst on fotost kõrgem, ulatub tekst foto ülaservast kõrgemale (kasutaja 2026-11-30,
    demo why-width B: kliendi pikem copy, tekstiplokk 5–10, enne 5–9 ja foto venis rea kõrguseni).
    Mõlemad fotod ajutised; kasutaja vahetab väikese foto teemaga sobiva vastu (nt ehitusplats). */
-const lead = 'A home abroad should come with local support you can count on.'
+const lead = 'A home abroad should come with local support you can count on, from the day you buy to the years that follow.'
 const body = [
   'Buying property in another country is about more than finding the right home. It is about knowing that someone is there to look after it, both before you move in – and long after.',
   'Memoshome takes responsibility throughout the entire journey. They develop and build their own residential projects, sell the properties and continue managing the residential complexes after completion. This means homeowners benefit from an established local team who knows the buildings, understands the details and is there when needed.',
