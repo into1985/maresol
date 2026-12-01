@@ -83,7 +83,7 @@
 
   /* ---------- Vahed ---------- */
   --bar-top: clamp(1rem, 2vw, 1.8rem);                         /* päis ülaservast */
-  --bar-h: clamp(28px, 2.4vw, 44px);                           /* logo kõrgus (lagi 38 → 44, kasutaja 2026-11-22) */
+  --bar-h: clamp(28px, 2.7vw, 50px);                           /* logo kõrgus (lagi 38 → 44, kasutaja 2026-11-22; 2.4vw / 44 → 2.7vw / 50, kliendi soov 2026-12-01) */
   --bar-tight: calc(var(--bar-top) * .6);                      /* kerides kaasa tulev päis on kitsam */
   --bar-ring: .375rem;                                         /* mobiil: päise rida allapoole, Menu ringi ülemine vahe = parem vahe */
   --menu-ring: 3.5rem;                                         /* mobiili Menu ring */
