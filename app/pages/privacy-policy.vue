@@ -3,11 +3,14 @@
    Paigutus lehe olemasolevast keelest: pealkiri t-display, all kuupäev t-note; register = read peenjoontega
    (pealkiri t-h3 1–4 | tekst t-body 5–12, lugemislaius --measure), sama 4 | 8 jaotus nagu Alanya ja Homes.
    „Who we share it with" lõikude rõhusõnad sildiks (t-label), sest body-fondil pole bold-lõiget. */
+const site = useRuntimeConfig().public.siteUrl
+useHead({ link: [{ rel: 'canonical', href: `${site}/privacy-policy` }] })
 useSeoMeta({
   title: 'Privacy policy | Maresol',
   description: 'How Maresol, operated by Skippern Yachts AS, collects and uses personal data sent through this page.',
   ogSiteName: 'Maresol',
-  ogLocale: 'en_GB'
+  ogLocale: 'en_GB',
+  ogUrl: `${site}/privacy-policy`
 })
 </script>
 

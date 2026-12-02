@@ -2,6 +2,8 @@
 export default defineNuxtConfig({
   compatibilityDate: '2026-11-20',
   devtools: { enabled: false },
+  /* live-domeen (2026-12-02): canonical, og:url, og:image absoluutne aadress */
+  runtimeConfig: { public: { siteUrl: 'https://memos.maresol.eu' } },
   modules: ['@vercel/analytics/nuxt'],
   css: ['~/assets/css/tokens.css', '~/assets/css/base.css'],
   /* Pildi src mallis = tavaline tee public/ kausta, mitte Vite'i import: pilte saab töö käigus vahetada

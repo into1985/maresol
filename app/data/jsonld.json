@@ -39,6 +39,7 @@
     {
       "@type": "WebPage",
       "@id": "#webpage",
+      "url": "https://memos.maresol.eu/",
       "name": "Homes in Alanya, Built and Managed by Memoshome",
       "description": "Memoshome builds homes in Oba and around Alanya, and looks after them once they are yours. Four selected projects, and how buying and owning work in Turkey.",
       "inLanguage": "en-GB",
