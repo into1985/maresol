@@ -40,6 +40,7 @@ useHead({
     <HomesSection />
     <MoreSection />
     <PurchaseSection />
+    <PaymentSection />
     <OwnershipSection />
     <VisitSection />
     <ContactSection />

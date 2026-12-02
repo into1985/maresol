@@ -17,7 +17,7 @@ useReveal(() => {
   <section id="buying" class="buy sec sec--flush-top" aria-labelledby="buy-title">
     <div class="grid">
       <h2 ref="title" id="buy-title" class="title t-h2">The purchase, handled locally</h2>
-      <figure ref="photo" class="photo r-tall"><img src="/images/content/buy-interior.webp" alt="A furnished living room with a view of the sea in a completed Memoshome apartment in Alanya" width="1122" height="1402" loading="lazy" decoding="async" /></figure>
+      <figure ref="photo" class="photo r-tall"><img src="/images/content/buy-interior.webp" alt="A furnished living room with a view of the sea in a completed Memoshome apartment in Alanya" width="1086" height="1448" loading="lazy" decoding="async" /></figure>
       <div class="text">
         <p ref="lead" class="t-lead">Buying property in another country means documents, offices and formalities in a language you may not read. Memoshome handles them as part of every sale: it meets you in Alanya, arranges the viewings, and takes you through the paperwork until ownership is transferred into your name.</p>
         <p ref="body" class="t-body title-lead">We stay your point of contact throughout, so you have one person to call whatever the question. Once the purchase is done, Memoshome can furnish the home and take care of it, and that is where ownership begins.</p>
