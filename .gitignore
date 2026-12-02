@@ -9,6 +9,7 @@
 !/app/
 !/public/
 !/scripts/
+!/server/
 
 node_modules/
 .nuxt/

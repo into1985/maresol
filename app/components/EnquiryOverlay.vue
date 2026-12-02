@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /* Päringu-overlay „Kaart keskel" (Faas 3 päringu demo A, kinnitatud 2026-11-21). Copy: Enquire · Name ·
    Email or phone · Message · [Send] · teavitusrida + Privacy policy; tänusõnum „Thank you. Your enquiry has been
-   received." Vorm on prototüüp (saatmiseta): valideerimine + tänuvaade.
+   received." Saatmine: POST /api/enquiry → Resend (server/api/enquiry.post.ts, 2026-12-02); saatmise ajal „Sending…",
+   vea korral teade nupu kohal, tänuvaade alles pärast õnnestumist. Peidetud lõksuväli „company" (honeypot).
    Kaart lehe keskel, kogu leht (ka päis) tumendatud ja hägune. Fookus kaardil (mitte väljal), Esc / klõps
    tumendusel sulgeb, kerimine lukus, fookus tagasi avajale. X pealkirja real ja paigal; spellcheck välja,
    autofill-taust maha; sõnumiväli kasvab ainult nii palju, kui vaba ruumi jääb (põrand 2 rida).
@@ -11,7 +12,9 @@
    Avajad: iga [data-enquire] nupp lehel (päis, menüü, hero, kontakt). */
 const open = ref(false)
 const sent = ref(false)
-const f = reactive({ intent: '', name: '', contact: '', message: '' })
+const f = reactive({ intent: '', name: '', contact: '', message: '', company: '' })
+const busy = ref(false)
+const failed = ref(false)
 const intents = ['A holiday home for personal use', 'A home with rental income potential', 'An investment property', 'A permanent home in Alanya', 'Just exploring the possibilities']
 const err = reactive({ name: '', contact: '' })
 const sheet = ref<HTMLElement | null>(null)
@@ -59,16 +62,24 @@ const setOpen = (v: boolean, from?: HTMLElement | null) => {
   }
   else {
     opener?.focus()
-    setTimeout(() => { if (!open.value) { sent.value = false; Object.assign(f, { intent: '', name: '', contact: '', message: '' }); Object.assign(err, { name: '', contact: '' }) } }, 300)
+    setTimeout(() => { if (!open.value) { sent.value = false; failed.value = false; Object.assign(f, { intent: '', name: '', contact: '', message: '', company: '' }); Object.assign(err, { name: '', contact: '' }) } }, 300)
   }
 }
 const validContact = (s: string) => /^\S+@\S+\.\S+$/.test(s.trim()) || s.replace(/\D/g, '').length >= 7
-const send = () => {
+const send = async () => {
+  if (busy.value) return
   err.name = f.name.trim() ? '' : 'Please enter your name.'
   err.contact = !f.contact.trim() ? 'Please enter an email address or phone number.' : validContact(f.contact) ? '' : 'Please check the email address or phone number.'
+  failed.value = false
   nextTick(fit)
   if (err.name || err.contact) return
-  sent.value = true
+  busy.value = true
+  try {
+    await $fetch('/api/enquiry', { method: 'POST', body: { ...f } })
+    sent.value = true
+  }
+  catch { failed.value = true; nextTick(fit) }
+  finally { busy.value = false }
 }
 const onKey = (e: KeyboardEvent) => {
   if (!open.value) return
@@ -140,8 +151,11 @@ onBeforeUnmount(() => { window.removeEventListener('keydown', onKey); document.r
             <label class="t-label" for="enq-msg">Message</label>
             <textarea id="enq-msg" ref="msg" v-model="f.message" class="t-body" name="message" rows="2" spellcheck="false" @input="fit" />
           </div>
+          <!-- lõksuväli robotitele: inimesele nähtamatu ja klaviatuurile kättesaamatu -->
+          <div class="trap" aria-hidden="true"><label for="enq-company">Company</label><input id="enq-company" v-model="f.company" type="text" name="company" tabindex="-1" autocomplete="off"></div>
+          <p v-if="failed" class="err t-note" role="alert">Sorry, your enquiry could not be sent. Please try again, or email <a href="mailto:contact@maresol.eu">contact@maresol.eu</a>.</p>
           <div class="send">
-            <button class="btn btn--solid t-button" type="submit">Send</button>
+            <button class="btn btn--solid t-button" type="submit" :disabled="busy" :aria-busy="busy">{{ busy ? 'Sending…' : 'Send' }}</button>
             <p class="notice t-note is-soft">We use your details only to reply to your enquiry. <NuxtLink to="/privacy-policy" @click="setOpen(false)">Privacy policy</NuxtLink></p>
           </div>
         </form>
@@ -218,6 +232,9 @@ a { color: inherit; }
 .field select option { color: var(--ink); }
 .chev { position: absolute; right: 0; top: calc(50% + var(--s-2) / 2); translate: 0 -50%; width: var(--chev-w); height: var(--chev-h); fill: none; stroke: var(--ink); stroke-width: 1.5; pointer-events: none; }   /* välja keskel */
 .err { margin-top: var(--s-2); color: var(--ink); }
+.err a { color: inherit; }
+.trap { position: absolute; left: -100vw; width: var(--hair); height: var(--hair); overflow: hidden; }   /* honeypot: ekraanilt väljas, mitte display: none (osa roboteid jätab selle vahele) */
+.send .btn:disabled { cursor: default; }
 /* brauseri autofill-taust maha (vormi taust = ground) */
 .field input:-webkit-autofill, .field input:-webkit-autofill:hover, .field input:-webkit-autofill:focus, .field textarea:-webkit-autofill {
   -webkit-text-fill-color: var(--ink); caret-color: var(--ink);
