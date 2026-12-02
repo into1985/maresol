@@ -221,7 +221,7 @@ const no: Copy = {
   },
   hero: {
     title: ['Et hjem i Alanya,', ' og', ' noen som tar', ' vare på det'],
-    lead: ['Eie en bolig i Alanya på dine premisser.', 'Gjennom Memoshome gjør vi det enklere å kjøpe eiendom i Tyrkia, med fleksible eierskapsmodeller, lokal kunnskap og støtte fra du velger bolig til du får mest mulig ut av den.'],
+    lead: ['Ei bolig i Alanya – på dine premisser.', 'Med Memoshome blir det enklere å realisere boligdrømmen i Tyrkia. Vi tilbyr fleksible løsninger for boligkjøp og eierskap, kombinert med lokal kunnskap og personlig oppfølging. Vi hjelper deg hele veien – fra du finner din nye bolig, til du får mest mulig glede og verdi ut av den.'],
     enquire: 'Send henvendelse',
     alt: 'Det gamle skipsverftet og festningsmurene i Alanya over havet',
   },
