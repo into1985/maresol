@@ -1,11 +1,16 @@
 <script setup lang="ts">
+import { COPY } from '~/data/copy'
 /* Enquiry overlay. Centred card over a dimmed, blurred page (header included). Focus goes to the card (not a field); Esc or a click on the dim closes it, scrolling is locked, focus returns to the opener. X on the heading row and fixed; spellcheck off, autofill background removed; the message field grows only into free space (2 rows minimum). Sending: POST /api/enquiry → Resend (server/api/enquiry.post.ts); “Sending…” while busy, an error above the button, the thanks view only after success. Hidden honeypot field “company”. First field “What are you looking for?” (optional): custom list with a mouse, native select on touch. ≤ 820 px tall: tighter spacing. ≤ 700 px wide: full screen, photo above the form. Openers: every [data-enquire] button on the page. */
 const open = ref(false)
 const sent = ref(false)
 const f = reactive({ intent: '', name: '', contact: '', message: '', company: '' })
 const busy = ref(false)
 const failed = ref(false)
-const intents = ['A holiday home for personal use', 'A home with rental income potential', 'An investment property', 'A permanent home in Alanya', 'Just exploring the possibilities']
+/* the value sent is always the English option, so the email to Maresol reads the same from both languages */
+const intents = COPY.en.form.intents
+const t = useCopy()
+const lang = useLang()
+const label = (o: string) => t.value.form.intents[intents.indexOf(o)] ?? o
 const err = reactive({ name: '', contact: '' })
 const sheet = ref<HTMLElement | null>(null)
 /* intent list: custom (page style) with a mouse, native select on touch */
@@ -58,14 +63,15 @@ const setOpen = (v: boolean, from?: HTMLElement | null) => {
 const validContact = (s: string) => /^\S+@\S+\.\S+$/.test(s.trim()) || s.replace(/\D/g, '').length >= 7
 const send = async () => {
   if (busy.value) return
-  err.name = f.name.trim() ? '' : 'Please enter your name.'
-  err.contact = !f.contact.trim() ? 'Please enter an email address or phone number.' : validContact(f.contact) ? '' : 'Please check the email address or phone number.'
+  const T = t.value.form
+  err.name = f.name.trim() ? '' : T.errName
+  err.contact = !f.contact.trim() ? T.errContactEmpty : validContact(f.contact) ? '' : T.errContactBad
   failed.value = false
   nextTick(fit)
   if (err.name || err.contact) return
   busy.value = true
   try {
-    await $fetch('/api/enquiry', { method: 'POST', body: { ...f } })
+    await $fetch('/api/enquiry', { method: 'POST', body: { ...f, lang: lang.value } })
     sent.value = true
   }
   catch { failed.value = true; nextTick(fit) }
@@ -101,8 +107,8 @@ onBeforeUnmount(() => { window.removeEventListener('keydown', onKey); document.r
     <div ref="sheet" class="sheet" :style="{ '--e': (err.name ? 1 : 0) + (err.contact ? 1 : 0) }" role="dialog" aria-modal="true" aria-labelledby="enq-title" tabindex="-1" :inert="!open">
       <figure class="pic photo"><img src="/images/content/enquire.webp" alt="" width="1586" height="992" decoding="async" fetchpriority="low" /></figure>
       <div class="top">
-        <h2 id="enq-title" class="t-h2">Enquire</h2>
-        <button class="close" type="button" aria-label="Close" @click="setOpen(false)">
+        <h2 id="enq-title" class="t-h2">{{ t.form.title }}</h2>
+        <button class="close" type="button" :aria-label="t.form.close" @click="setOpen(false)">
           <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 4 18 18M18 4 4 18" /></svg>
         </button>
       </div>
@@ -110,46 +116,46 @@ onBeforeUnmount(() => { window.removeEventListener('keydown', onKey); document.r
       <div ref="scroller" class="scroll">
         <form v-if="!sent" class="form" novalidate @submit.prevent="send">
           <div class="field">
-            <label id="enq-intent-l" class="t-label" for="enq-intent">What are you looking for?</label>
+            <label id="enq-intent-l" class="t-label" for="enq-intent">{{ t.form.intentLabel }}</label>
             <span ref="pickEl" class="pick" :class="{ 'is-open': lo }">
               <!-- touch: browser / system picker; “Choose one” only on the field, not in the list -->
               <select v-if="!fine" id="enq-intent" v-model="f.intent" class="t-body" name="intent" :class="{ 'is-empty': !f.intent }">
-                <option value="" disabled hidden>Choose one</option>
-                <option v-for="o in intents" :key="o" :value="o">{{ o }}</option>
+                <option value="" disabled hidden>{{ t.form.choose }}</option>
+                <option v-for="o in intents" :key="o" :value="o">{{ label(o) }}</option>
               </select>
               <!-- mouse: custom list in page style -->
               <template v-else>
-                <button id="enq-intent" ref="pickBtn" type="button" class="pick-btn t-body" :class="{ 'is-empty': !f.intent }" aria-haspopup="listbox" :aria-expanded="lo" aria-labelledby="enq-intent-l enq-intent" @click="lo ? closeList() : openList()" @keydown="btnKey">{{ f.intent || 'Choose one' }}</button>
+                <button id="enq-intent" ref="pickBtn" type="button" class="pick-btn t-body" :class="{ 'is-empty': !f.intent }" aria-haspopup="listbox" :aria-expanded="lo" aria-labelledby="enq-intent-l enq-intent" @click="lo ? closeList() : openList()" @keydown="btnKey">{{ f.intent ? label(f.intent) : t.form.choose }}</button>
                 <ul ref="lb" class="pick-list" :class="{ 'is-on': lo }" role="listbox" tabindex="-1" aria-labelledby="enq-intent-l" :aria-activedescendant="lo ? `enq-o${ai}` : undefined" @keydown="listKey">
-                  <li v-for="(o, i) in intents" :id="`enq-o${i}`" :key="o" class="t-body" role="option" :aria-selected="f.intent === o" :class="{ 'is-active': ai === i }" @mousemove="ai = i" @click="choose(i)">{{ o }}</li>
+                  <li v-for="(o, i) in intents" :id="`enq-o${i}`" :key="o" class="t-body" role="option" :aria-selected="f.intent === o" :class="{ 'is-active': ai === i }" @mousemove="ai = i" @click="choose(i)">{{ label(o) }}</li>
                 </ul>
               </template>
               <svg class="chev" viewBox="0 0 12 8" aria-hidden="true"><path :d="lo ? 'M1 6.5 6 1.5 11 6.5' : 'M1 1.5 6 6.5 11 1.5'" /></svg>
             </span>
           </div>
           <div class="field" :class="{ 'is-error': err.name }">
-            <label class="t-label" for="enq-name">Name</label>
+            <label class="t-label" for="enq-name">{{ t.form.name }}</label>
             <input id="enq-name" v-model="f.name" class="t-body" type="text" name="name" autocomplete="name" spellcheck="false" :aria-invalid="err.name ? 'true' : undefined" :aria-describedby="err.name ? 'enq-name-err' : undefined" @input="err.name = ''">
             <p v-if="err.name" id="enq-name-err" class="err t-note">{{ err.name }}</p>
           </div>
           <div class="field" :class="{ 'is-error': err.contact }">
-            <label class="t-label" for="enq-contact">Email or phone</label>
+            <label class="t-label" for="enq-contact">{{ t.form.contact }}</label>
             <input id="enq-contact" v-model="f.contact" class="t-body" type="text" name="contact" autocomplete="email" spellcheck="false" :aria-invalid="err.contact ? 'true' : undefined" :aria-describedby="err.contact ? 'enq-contact-err' : undefined" @input="err.contact = ''">
             <p v-if="err.contact" id="enq-contact-err" class="err t-note">{{ err.contact }}</p>
           </div>
           <div class="field">
-            <label class="t-label" for="enq-msg">Message</label>
+            <label class="t-label" for="enq-msg">{{ t.form.message }}</label>
             <textarea id="enq-msg" ref="msg" v-model="f.message" class="t-body" name="message" rows="2" spellcheck="false" @input="fit" />
           </div>
           <!-- honeypot for bots: invisible to people and unreachable by keyboard -->
           <div class="trap" aria-hidden="true"><label for="enq-company">Company</label><input id="enq-company" v-model="f.company" type="text" name="company" tabindex="-1" autocomplete="off"></div>
-          <p v-if="failed" class="err t-note" role="alert">Sorry, your enquiry could not be sent. Please try again, or email <a href="mailto:contact@maresol.eu">contact@maresol.eu</a>.</p>
+          <p v-if="failed" class="err t-note" role="alert">{{ t.form.failed }} <a href="mailto:contact@maresol.eu">contact@maresol.eu</a>.</p>
           <div class="send">
-            <button class="btn btn--solid t-button" type="submit" :disabled="busy" :aria-busy="busy">{{ busy ? 'Sending…' : 'Send' }}</button>
-            <p class="notice t-note is-soft">We use your details only to reply to your enquiry. <NuxtLink to="/privacy-policy" @click="setOpen(false)">Privacy policy</NuxtLink></p>
+            <p class="notice t-note is-soft">{{ t.form.notice }} <NuxtLink :to="langPath(lang, '/privacy-policy')" @click="setOpen(false)">{{ t.form.policy }}</NuxtLink></p>
+            <button class="btn btn--solid t-button" type="submit" :disabled="busy" :aria-busy="busy">{{ busy ? t.form.sending : t.form.send }}</button>
           </div>
         </form>
-        <p v-else class="thanks t-h3" role="status">Thank you. Your enquiry has been received.</p>
+        <p v-else class="thanks t-h3" role="status">{{ t.form.thanks }}</p>
       </div>
     </div>
   </div>
@@ -231,9 +237,9 @@ a { color: inherit; }
   -webkit-box-shadow: inset 0 0 0 1000px var(--ground); box-shadow: inset 0 0 0 1000px var(--ground);
   transition: background-color 9999s ease-in-out 0s;   /* lint-ok: stops the autofill background transition */
 }
-.send { display: flex; align-items: center; justify-content: space-between; gap: var(--gutter); margin-top: var(--title-lead); }
+.send { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-4); margin-top: var(--title-lead); }   /* the notice is read before Send */
 .send .btn { flex: none; }
-.notice { margin: 0; flex: 1; text-align: right; }   /* notice, not a consent checkbox: the legal basis is the person's own request */
+.notice { margin: 0; max-width: var(--measure); }   /* notice, not a consent checkbox: the legal basis is the person's own request */
 .notice a { color: inherit; text-decoration-color: var(--accent); text-underline-offset: .25em; transition: color var(--dur-ui) var(--ease-ui), text-decoration-color var(--dur-ui) var(--ease-ui); }
 /* hover like the footer Privacy policy: the line fades without motion, the text turns accent */
 @media (hover: hover) and (pointer: fine) { .notice a:hover { color: var(--accent); text-decoration-color: transparent; } }
@@ -243,9 +249,11 @@ a { color: inherit; }
 @media (max-height: 820px) {
   .sheet { padding: var(--gap); }
   .scroll { margin-top: var(--gap); }
-  .send { margin-top: 0; }
+  .send { margin-top: 0; gap: var(--s-3); }
+  .form { gap: var(--form-gap-short); }   /* 1280 × 720 laptop: the form with errors fits */
 }
 @media (max-width: 700px) {
+  .form { gap: var(--gap); }   /* phones: the photo gives way instead (--enq-form) */
   .sheet {
     inset: 0; margin: 0; width: auto; height: auto; max-height: none; translate: none;   /* full screen: a rise would reveal the page below */
     padding: 0 var(--edge) calc(var(--gap) + env(safe-area-inset-bottom));

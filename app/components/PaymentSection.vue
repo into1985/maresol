@@ -1,14 +1,6 @@
 <script setup lang="ts">
 /* Half now, half over five years: one worked example (Valentino VIP, apartment B31) continuing Buying. Heading + lead + button on the left (1–5), wide 16 : 10 photo on the right (7–12; 4 : 3 on mobile), five steps across the full width below (hairline on top, ink on the last), the note at the end. ≤ 900 px stacked. Motion: the row (photo + heading block) as in Purchase, steps left to right, the note on its own trigger. */
-const lead = 'On selected new Memoshome developments, you can pay half when you buy and the rest in instalments. At Valentino VIP, that means five years, interest-free.'
-const steps = [
-  { k: 'Purchase price', v: '€330,000', d: 'Apartment B31 at Valentino VIP' },
-  { k: 'On purchase', v: '€165,000', d: 'Half, paid when you buy' },
-  { k: 'Each year, for five years', v: '€33,000', d: '€2,750 a month, interest-free' },
-  { k: 'From letting, each year', v: '€28,800', d: '€160 a night × 180 nights in the high season' },
-  { k: 'Covered by letting', v: '87%*', d: 'You add €4,200 a year, about €350 a month' },
-]
-const note = '* Example based on Apartment B31 at Valentino VIP. Financing is shown interest-free with no additional fees. Rental income is an estimate before cleaning, management, utilities and taxes, and assumes the apartment is let for all 180 nights. Actual terms, rental income and availability vary by property.'
+const t = useCopy()
 
 const head = ref<HTMLElement>(), photo = ref<HTMLElement>(), flow = ref<HTMLElement>(), fine = ref<HTMLElement>()
 useReveal(() => {
@@ -25,19 +17,19 @@ useReveal(() => {
   <section id="payment" class="pay sec sec--flush-top" aria-labelledby="pay-title">
     <div class="grid">
       <div ref="head" class="head">
-        <h2 id="pay-title" class="t-h2">Half now, half over five years</h2>
-        <p class="t-lead title-lead">{{ lead }}</p>
-        <button class="btn btn--line btn--arrow t-button cta" type="button" data-enquire><span class="btn-t">Ask about payment plans<span class="btn-a" aria-hidden="true">→</span></span></button>
+        <h2 id="pay-title" class="t-h2">{{ t.pay.title }}</h2>
+        <p class="t-lead title-lead">{{ t.pay.lead }}</p>
+        <button class="btn btn--line btn--arrow t-button cta" type="button" data-enquire><span class="btn-t">{{ t.pay.cta }}<span class="btn-a" aria-hidden="true">→</span></span></button>
       </div>
-      <figure ref="photo" class="photo pay-photo"><img src="/images/content/purchase.webp" alt="Valentino VIP, a Memoshome residential project in Alanya" width="1586" height="992" loading="lazy" decoding="async" /></figure>
+      <figure ref="photo" class="photo pay-photo"><img src="/images/content/purchase.webp" :alt="t.pay.alt" width="1586" height="992" loading="lazy" decoding="async" /></figure>
       <ol ref="flow" class="flow" role="list">
-        <li v-for="(s, i) in steps" :key="s.k" class="step" :class="{ 'step--end': i === steps.length - 1 }">
+        <li v-for="(s, i) in t.pay.steps" :key="i" class="step" :class="{ 'step--end': i === t.pay.steps.length - 1 }">
           <p class="t-label is-soft">{{ s.k }}</p>
           <p class="t-h3 step-v">{{ s.v }}</p>
           <p class="t-body is-soft step-d">{{ s.d }}</p>
         </li>
       </ol>
-      <p ref="fine" class="t-note is-soft fine">{{ note }}</p>
+      <p ref="fine" class="t-note is-soft fine">{{ t.pay.note }}</p>
     </div>
   </section>
 </template>

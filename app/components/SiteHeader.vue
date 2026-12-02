@@ -1,17 +1,24 @@
 <script setup lang="ts">
 /* Header + menu. Desktop (> 900 px): links on the left, the Maresol logo in the centre, EN / NO + Contact on the right (opens Glenn's card). On scroll (> 80 px) the bar hides and “Menu” stays in the corner; the logo returns only at the top of the page. ≤ 900 px: logo + “Menu”. Menu: full page, on the left a photo of the section the link leads to (changes on real mouse movement, at rest the active section's photo; as tall as the text block), on the right links → Glenn (name, contacts) → Enquire. Open: logo hidden, only X instead of Menu (aria-label Close), EN / NO on the same row on the left, scrolling locked, Esc closes, the active link in accent. A menu link jumps straight to its target and closes the menu. ≤ 900 px a full-page list without the photo. Enquire ([data-enquire]) opens EnquiryOverlay; the menu Enquire closes the menu first. NO is a placeholder. */
-const links = [
-  { id: 'memoshome', label: 'Local Partner', src: '/images/content/local-partner.webp' },
-  { id: 'alanya', label: 'Alanya', src: '/images/content/alanya-bay.webp' },
-  { id: 'homes', label: 'Homes', src: '/images/content/maersol-residences.webp' },
-  { id: 'buying', label: 'Buying', src: '/images/content/buy-home.webp' },
-  { id: 'ownership', label: 'Ownership', src: '/images/content/own-home.webp' },
+const t = useCopy()
+const lang = useLang()
+const page = usePage()
+const home = computed(() => langPath(lang.value, '/'))
+/* language switch: the same page in the other language, as a full page load (map, motion and kerning are measured for the new text) */
+const langs = computed(() => (['en', 'no'] as const).map(l => ({ l, code: l.toUpperCase(), name: l === 'no' ? 'Norsk' : 'English', hreflang: l === 'no' ? 'nb' : 'en', href: langPath(l, page.value) })))
+const base = [
+  { id: 'memoshome', src: '/images/content/local-partner.webp' },
+  { id: 'alanya', src: '/images/content/alanya-bay.webp' },
+  { id: 'homes', src: '/images/content/maersol-residences.webp' },
+  { id: 'buying', src: '/images/content/buy-home.webp' },
+  { id: 'ownership', src: '/images/content/own-home.webp' },
 ]
+const links = computed(() => base.map((l, i) => ({ ...l, label: t.value.nav.links[i]! })))
 /* on subpages (e.g. /privacy-policy) section links point to the home page anchors */
 const route = useRoute()
-const hrefOf = (id: string) => (route.path === '/' ? '' : '/') + '#' + id
+const hrefOf = (id: string) => (route.path === home.value ? '' : home.value) + '#' + id
 /* logo → this site's home page; on the home page it scrolls to the top */
-const toTop = () => { if (route.path === '/') window.scrollTo(0, 0) }
+const toTop = () => { if (route.path === home.value) window.scrollTo(0, 0) }
 const open = ref(false)
 const scrolled = ref(false)
 const active = ref('')
@@ -78,7 +85,7 @@ const setOpen = (v: boolean) => {
   if (v) setCard(false, false)
   document.documentElement.style.overflow = v ? 'hidden' : ''
   if (!v) onScroll()   /* on close (menu jumps too) the Menu colour follows the new background */
-  if (v) { const i = links.findIndex(l => l.id === active.value); preview.value = i < 0 ? 0 : i }
+  if (v) { const i = links.value.findIndex(l => l.id === active.value); preview.value = i < 0 ? 0 : i }
 }
 const onKey = (e: KeyboardEvent) => {
   if (e.key !== 'Escape') return
@@ -100,42 +107,42 @@ onBeforeUnmount(() => { window.removeEventListener('scroll', onScroll); window.r
 <template>
   <div class="site-nav" :class="{ 'is-open': open, 'is-scrolled': scrolled, 'is-back': back, 'is-hero': onHero }">
     <header ref="headEl" class="site-header">
-      <nav class="links" aria-label="Sections">
+      <nav class="links" :aria-label="t.nav.sections">
         <a v-for="l in links" :key="l.id" class="t-label" :href="hrefOf(l.id)" @click="onJump" :aria-current="active === l.id ? 'true' : undefined"><RollText :text="l.label" /></a>
       </nav>
-      <NuxtLink class="logo" to="/" @click="toTop"><img src="/assets/maresol-logo-header.webp" alt="Maresol" width="213" height="176" /></NuxtLink>
+      <NuxtLink class="logo" :to="home" @click="toTop"><img src="/assets/maresol-logo-header.webp" alt="Maresol" width="213" height="176" /></NuxtLink>
       <div class="actions">
-        <p class="lang t-label"><a href="#" aria-current="true" @click.prevent><RollText text="EN" /></a> <span aria-hidden="true">/</span> <a href="#" @click.prevent><RollText text="NO" /></a></p>
+        <p class="lang t-label"><template v-for="(x, i) in langs" :key="x.l"><span v-if="i" aria-hidden="true"> / </span><a :href="x.href" :hreflang="x.hreflang" :lang="x.hreflang" :aria-label="x.name" :aria-current="lang === x.l ? 'true' : undefined"><RollText :text="x.code" /></a></template></p>
         <div class="contact">
-          <button ref="trigger" type="button" class="trigger t-label" :aria-expanded="card" aria-controls="contact-card" @click="setCard(!card)"><RollText text="Contact" /></button>
-          <div id="contact-card" ref="cardEl" class="card" :class="{ 'is-on': card }" role="dialog" aria-label="Contact Glenn Spydslaug" tabindex="-1" :inert="!card">
+          <button ref="trigger" type="button" class="trigger t-label" :aria-expanded="card" aria-controls="contact-card" @click="setCard(!card)"><RollText :text="t.nav.contact" /></button>
+          <div id="contact-card" ref="cardEl" class="card" :class="{ 'is-on': card }" role="dialog" :aria-label="t.nav.contactCard" tabindex="-1" :inert="!card">
             <figure class="card-photo photo"><img src="/images/content/glenn.webp" alt="Glenn Spydslaug" width="1122" height="1402" loading="lazy" decoding="async" /></figure>
             <div class="card-body">
               <p class="t-h3">Glenn Spydslaug</p>
-              <p class="t-body is-soft role">Real estate agent</p>
+              <p class="t-body is-soft role">{{ t.nav.role }}</p>
               <p class="reach title-lead">
                 <a class="t-body u-link" href="tel:+4745818574"><span>+47 458 18 574</span></a>
-                <a class="t-body u-link u-link--icon" href="https://wa.me/4745818574" target="_blank" rel="noopener noreferrer"><span>Message on WhatsApp</span><WaIcon /></a>
+                <a class="t-body u-link u-link--icon" href="https://wa.me/4745818574" target="_blank" rel="noopener noreferrer"><span>{{ t.nav.whatsapp }}</span><WaIcon /></a>
                 <a class="t-body u-link" href="mailto:contact@maresol.eu"><span>contact@maresol.eu</span></a>
               </p>
-              <button class="send t-button u-link" type="button" data-enquire @click="setCard(false, false)"><span>Send an enquiry</span></button>
+              <button class="send t-button u-link" type="button" data-enquire @click="setCard(false, false)"><span>{{ t.nav.sendEnquiry }}</span></button>
             </div>
           </div>
         </div>
       </div>
-      <p class="open-lang lang t-label"><a href="#" aria-current="true" @click.prevent><RollText text="EN" /></a> <span aria-hidden="true">/</span> <a href="#" @click.prevent><RollText text="NO" /></a></p>
-      <button ref="menuBtn" class="menu t-button" :class="{ 'on-dark': onDark && !open }" type="button" :aria-expanded="open" aria-controls="menu-panel" :aria-label="open ? 'Close' : undefined" @click="setOpen(!open)">
-        <RollText v-if="!open" text="Menu" />
+      <p class="open-lang lang t-label"><template v-for="(x, i) in langs" :key="x.l"><span v-if="i" aria-hidden="true"> / </span><a :href="x.href" :hreflang="x.hreflang" :lang="x.hreflang" :aria-label="x.name" :aria-current="lang === x.l ? 'true' : undefined"><RollText :text="x.code" /></a></template></p>
+      <button ref="menuBtn" class="menu t-button" :class="{ 'on-dark': onDark && !open }" type="button" :aria-expanded="open" aria-controls="menu-panel" :aria-label="open ? t.nav.close : undefined" @click="setOpen(!open)">
+        <RollText v-if="!open" :text="t.nav.menu" />
         <svg v-else class="x" viewBox="0 0 22 22" aria-hidden="true"><path d="M4 4 18 18M18 4 4 18" /></svg>
       </button>
     </header>
 
-    <div id="menu-panel" class="panel" role="dialog" aria-modal="true" aria-label="Menu" :inert="!open">
+    <div id="menu-panel" class="panel" role="dialog" aria-modal="true" :aria-label="t.nav.menu" :inert="!open">
       <figure class="panel-photo photo" aria-hidden="true">
         <img v-for="(l, i) in links" :key="l.id" :src="l.src" alt="" width="1122" height="1402" loading="lazy" decoding="async" :class="{ 'is-on': preview === i }" />
       </figure>
       <div class="panel-body">
-        <nav class="list" aria-label="Sections">
+        <nav class="list" :aria-label="t.nav.sections">
           <a v-for="(l, i) in links" :key="l.id" class="t-menu" :href="hrefOf(l.id)" :aria-current="active === l.id ? 'true' : undefined" @click="go" @pointermove="hover(i, $event)">{{ l.label }}</a>
         </nav>
         <div class="foot">
@@ -143,11 +150,11 @@ onBeforeUnmount(() => { window.removeEventListener('scroll', onScroll); window.r
             <p class="t-h3">Glenn Spydslaug</p>
             <p class="reach title-lead">
               <a class="t-body u-link" href="tel:+4745818574"><span>+47 458 18 574</span></a>
-              <a class="t-body u-link u-link--icon" href="https://wa.me/4745818574" target="_blank" rel="noopener noreferrer"><span>Message on WhatsApp</span><WaIcon /></a>
+              <a class="t-body u-link u-link--icon" href="https://wa.me/4745818574" target="_blank" rel="noopener noreferrer"><span>{{ t.nav.whatsapp }}</span><WaIcon /></a>
               <a class="t-body u-link" href="mailto:contact@maresol.eu"><span>contact@maresol.eu</span></a>
             </p>
           </div>
-          <button class="btn btn--line btn--arrow t-button" type="button" data-enquire @click="setOpen(false)"><span class="btn-t">Enquire<span class="btn-a" aria-hidden="true">→</span></span></button>
+          <button class="btn btn--line btn--arrow t-button" type="button" data-enquire @click="setOpen(false)"><span class="btn-t">{{ t.nav.enquire }}<span class="btn-a" aria-hidden="true">→</span></span></button>
         </div>
       </div>
     </div>
@@ -194,7 +201,7 @@ a { color: inherit; }
 /* card under the button, right edge = the button's right edge */
 .card {
   position: absolute; top: calc(100% + var(--s-3)); right: 0;
-  width: min(calc(100vw - 2 * var(--edge)), calc(var(--sheet-w) * .8));
+  width: min(calc(100vw - 2 * var(--edge)), var(--card-w));
   display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); column-gap: var(--gap);
   padding: var(--gap); background: var(--ground); border: var(--hair) solid var(--rule);
   opacity: 0; visibility: hidden; pointer-events: none;

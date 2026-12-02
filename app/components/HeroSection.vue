@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /* Hero with one photo: photo from column 4 to the section's right edge, height from a 16 : 10 ratio (3 : 4 own crop on portrait screens). Only the heading reaches into the sky (ink on sky ≥ 5 : 1, no scrim); lead + Enquire on the background, button bottom = photo bottom. ≤ 900 px stacked: heading on three fixed lines (--t-hero fills the line), lead, Enquire, photo at content width. */
 /* client copy on two lines: the first sentence alone, the rest on a new line */
-const lead = ['Own a home in Alanya on your terms.', 'Through Memoshome, we make buying property in Turkey simpler, with flexible ownership options, local expertise and support from choosing your home to making the most of it.']
+const t = useCopy()
 
 /* Motion: intro on load — photo mask, heading +.4 s, lead + Enquire +.2 s. Flash guard via a head script. */
 useHead({ script: [{ tagPosition: 'head', innerHTML: INTRO_GUARD }] })
@@ -14,15 +14,15 @@ useHeroMotion(() => (photo.value && h1.value && leadEl.value ? { fig: photo.valu
 <template>
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-frame">
-      <h1 id="hero-title" ref="h1" class="t-display t-hero hero-title">A home in Alanya,<br class="br-m"> and<br class="br-d"> someone to<br class="br-m"> look after it</h1>
+      <h1 id="hero-title" ref="h1" class="t-display t-hero hero-title">{{ t.hero.title[0] }}<br class="br-m">{{ t.hero.title[1] }}<br class="br-d">{{ t.hero.title[2] }}<br class="br-m">{{ t.hero.title[3] }}</h1>
       <div ref="leadEl" class="hero-lead">
-        <p class="t-body">{{ lead[0] }}<br>{{ lead[1] }}</p>
-        <button class="btn btn--line btn--arrow t-button" type="button" data-enquire><span class="btn-t">Enquire<span class="btn-a" aria-hidden="true">→</span></span></button>
+        <p class="t-body">{{ t.hero.lead[0] }}<br>{{ t.hero.lead[1] }}</p>
+        <button class="btn btn--line btn--arrow t-button" type="button" data-enquire><span class="btn-t">{{ t.hero.enquire }}<span class="btn-a" aria-hidden="true">→</span></span></button>
       </div>
       <figure ref="photo" class="hero-photo photo">
         <picture>
           <source media="(orientation: portrait)" srcset="/images/content/hero-portrait.webp" width="1086" height="1448" />
-          <img src="/images/content/hero.webp" alt="The old shipyard and fortress walls of Alanya above the sea" width="1586" height="992" fetchpriority="high" />
+          <img src="/images/content/hero.webp" :alt="t.hero.alt" width="1586" height="992" fetchpriority="high" />
         </picture>
       </figure>
     </div>

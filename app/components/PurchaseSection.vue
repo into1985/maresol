@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const t = useCopy()
 /* The purchase, handled locally. Heading on the left (columns 1–4), 3 : 4 portrait photo in the middle (5–8), both paragraphs on the right (9–12, lead, gap --title-lead); the three blocks vertically centred. On short screens the photo height ≤ viewport − 2 × --gap (cropped). ≤ 900 px stacked. More is a ground section (inside the accent band), so sec--flush-top: one --sec in between. */
 
 /* Motion: the row opens as one event — photo, heading +.4 s, paragraphs +.2 s; ≤ 900 px each on its own trigger */
@@ -13,11 +14,11 @@ useReveal(() => {
 <template>
   <section id="buying" class="buy sec sec--flush-top" aria-labelledby="buy-title">
     <div class="grid">
-      <h2 ref="title" id="buy-title" class="title t-h2">The purchase, handled locally</h2>
-      <figure ref="photo" class="photo r-tall"><img src="/images/content/buy-interior.webp" alt="A furnished living room with a view of the sea in a completed Memoshome apartment in Alanya" width="1086" height="1448" loading="lazy" decoding="async" /></figure>
+      <h2 ref="title" id="buy-title" class="title t-h2">{{ t.buy.title }}</h2>
+      <figure ref="photo" class="photo r-tall"><img src="/images/content/buy-interior.webp" :alt="t.buy.alt" width="1086" height="1448" loading="lazy" decoding="async" /></figure>
       <div class="text">
-        <p ref="lead" class="t-lead">Buying property in another country means documents, offices and formalities in a language you may not read. Memoshome handles them as part of every sale: it meets you in Alanya, arranges the viewings, and takes you through the paperwork until ownership is transferred into your name.</p>
-        <p ref="body" class="t-body title-lead">We stay your point of contact throughout, so you have one person to call whatever the question. Once the purchase is done, Memoshome can furnish the home and take care of it, and that is where ownership begins.</p>
+        <p ref="lead" class="t-lead">{{ t.buy.lead }}</p>
+        <p ref="body" class="t-body title-lead">{{ t.buy.body }}</p>
       </div>
     </div>
   </section>

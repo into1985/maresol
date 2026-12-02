@@ -2,16 +2,19 @@
 /* 404 / error page. Nuxt shows it for every error; the copy is for 404, other errors get the same message. Layout from the privacy page header: t-display title, t-lead line, a link like the header “Send an enquiry” (ink + accent line). Content on the container's left line, vertically centred in the viewport; header and footer as elsewhere. */
 import type { NuxtError } from '#app'
 defineProps<{ error: NuxtError }>()
-useHead({ title: 'Page not found | Maresol', meta: [{ name: 'robots', content: 'noindex' }] })
-const home = () => clearError({ redirect: '/' })
+const t = useCopy()
+const lang = useLang()
+useLangHead()
+useHead({ title: () => t.value.notFound.title, meta: [{ name: 'robots', content: 'noindex' }] })
+const home = () => clearError({ redirect: langPath(lang.value, '/') })
 </script>
 
 <template>
   <SiteHeader />
   <main class="nf">
-    <h1 class="t-display">Page not found</h1>
-    <p class="t-lead title-lead">The page you were looking for is not here.</p>
-    <a class="back t-body" href="/" @click.prevent="home">Back to the homepage <span aria-hidden="true">→</span></a>
+    <h1 class="t-display">{{ t.notFound.heading }}</h1>
+    <p class="t-lead title-lead">{{ t.notFound.text }}</p>
+    <a class="back t-body" :href="langPath(lang, '/')" @click.prevent="home">{{ t.notFound.back }} <span aria-hidden="true">→</span></a>
   </main>
   <SiteFooter />
   <EnquiryOverlay />

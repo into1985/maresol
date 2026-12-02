@@ -96,9 +96,12 @@
   --icon-inline: 1.15em;                                       /* icon after a text link (WhatsApp), from the font size */
   --blur: 6px;                                                 /* overlay dim blur (backdrop-filter) */
   --sheet-w: 36rem;                                           /* enquiry card / panel max width */
+  --card-w: calc(var(--sheet-w) * .8);                         /* header contact card */
+  --card-w-nb: 32rem;                                          /* Norwegian: “Send melding på WhatsApp” + icon fits one line */
   /* enquiry form ≤ 700 px: photo above the form (16 : 10, lower on shorter screens). --enq-form = empty form, each error message takes --enq-err from the photo; the photo hides below --enq-pic-min */
-  --enq-form: 32.5rem;
+  --enq-form: calc(32.2rem + 2 * var(--enq-gap));   /* the two --enq-gap gaps grow with screen height */
   --enq-err: 1.8rem;
+  --form-gap-short: min(var(--gap), max(var(--s-4), 21svh - 8.4rem));   /* desktop card below ~770 px height: field gaps shrink to 1rem by 720 px */
   --enq-pic-w: 62.5vw;
   --enq-pic-min: 5rem;
   --enq-pic-max: max(0px, (100svh - var(--enq-form) - var(--enq-pic-min)) * 99);
@@ -172,6 +175,7 @@
   --z-overlay: 40;
   --z-close: 60;
 }
+:root:lang(nb) { --card-w: var(--card-w-nb); }
 
 /* location map, narrow */
 @media (max-width: 900px) {

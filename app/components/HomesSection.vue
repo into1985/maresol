@@ -1,10 +1,11 @@
 <script setup lang="ts">
 /* Choosing a home. Left: heading + lead + rule + price line (1–4), a vertical rule, right: two columns; the photos step up (4 : 5 → 2 : 3) with bottoms on one line, no text on photos; below each: category + text + link. */
-const intro = 'Through Maresol you can choose from new homes Memoshome is still building, where you can buy early and pay in stages, and finished homes across Alanya, ready to use.'
-const kinds = [
-  { key: 'sea', lines: ['Apartments by', 'the sea'], text: 'Furnished apartments a short walk from the beach, in complexes with pools and a hamam. Easy to use for a few weeks at a time and, where allowed, to rent out while you are away.', cta: 'View apartments', href: 'https://maresol.eu/properties?propertyTypes=apartment', src: '/images/content/apartments.webp', w: 1254, h: 1254, alt: 'Renda Park, a completed Memoshome residential complex in Oba' },
-  { key: 'villa', lines: ['Villas on', 'the hill'], text: 'Private houses above Alanya with their own pools, terraces and views across the coast. Room for family and guests, and enough privacy to feel far from the town below.', cta: 'View villas', href: 'https://maresol.eu/properties?propertyTypes=house', src: '/images/content/villas.webp', w: 971, h: 1619, alt: 'Modern villa with a garden and private pool beside a wooded hillside' },
+const t = useCopy()
+const base = [
+  { key: 'sea' as const, href: 'https://maresol.eu/properties?propertyTypes=apartment', src: '/images/content/apartments.webp', w: 1254, h: 1254 },
+  { key: 'villa' as const, href: 'https://maresol.eu/properties?propertyTypes=house', src: '/images/content/villas.webp', w: 971, h: 1619 },
 ]
+const kinds = computed(() => base.map(k => ({ ...k, ...t.value.homes[k.key] })))
 
 /* Motion: heading + lead · rule + price line · photos as a group (trigger = tallest photo, left to right .12 s) · card texts as a group (each card as a whole). ≤ 900 px cards stacked → each photo and text on its own trigger. */
 const root = ref<HTMLElement | null>(null)
@@ -25,10 +26,10 @@ useReveal(() => {
   <section id="homes" ref="root" class="ch sec sec--flush-top" aria-labelledby="homes-title">
     <div class="grid">
       <div class="intro">
-        <h2 id="homes-title" class="t-h2">Choosing a home</h2>
-        <p class="t-lead title-lead">{{ intro }}</p>
+        <h2 id="homes-title" class="t-h2">{{ t.homes.title }}</h2>
+        <p class="t-lead title-lead">{{ t.homes.intro }}</p>
         <span class="rule" aria-hidden="true" />
-        <p class="t-body is-soft">Properties are for sale in all price categories and with flexible payment plans.</p>
+        <p class="t-body is-soft">{{ t.homes.price }}</p>
       </div>
 
       <ul class="kinds a" role="list">

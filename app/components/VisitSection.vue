@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const t = useCopy()
 /* Come and see Alanya for yourself: a pause between Ownership and Contact. Desktop: a content-width 16 : 10 photo (--r-screen), its height shrinks with the width. The line sits top left over the sky (the photo's only calm area), t-display (the hero role, page start ↔ end), on two lines; a soft top scrim on desktop for contrast, none on the portrait crop. Portrait screens and ≤ 900 px: edge to edge 100svh with the portrait crop (sky on top). When replacing the photo, the top-left area must stay calm. */
 
 /* Motion: the photo stays put — a full-width pause, not a column photo (same rule as the More band). Only the line reveals (with its scrim, the h2 ::before). */
@@ -11,9 +12,9 @@ useReveal(() => [textUnit([title.value!])])
     <div class="visit-frame">
       <picture class="visit-photo photo">
         <source media="(orientation: portrait)" srcset="/images/content/visit-alanya-portrait.webp" width="941" height="1672" />
-        <img src="/images/content/visit-alanya.webp" alt="Alanya Castle walls above the sea at sunset" width="1586" height="992" loading="lazy" decoding="async" />
+        <img src="/images/content/visit-alanya.webp" :alt="t.visit.alt" width="1586" height="992" loading="lazy" decoding="async" />
       </picture>
-      <h2 ref="title" id="visit-title" class="visit-title t-display"><span class="ln">Come and see Alanya</span> <span class="ln">for yourself.</span></h2>
+      <h2 ref="title" id="visit-title" class="visit-title t-display"><span class="ln">{{ t.visit.lines[0] }}</span> <span class="ln">{{ t.visit.lines[1] }}</span></h2>
     </div>
   </section>
 </template>

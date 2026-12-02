@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import type { Unit } from '~/composables/useMotion'
 /* A complete ownership experience. Heading, lead, rows and note in the left column (1–7); the photo on the right (8–13) starts at the heading top, height ≤ 78svh, and sticks through the whole left column (the caption ends on the note line). Photo and caption follow the active row: by the scroll line, or on real mouse movement. Phone: a photo in each row. Photos images/content/ (1122 × 1402). */
-const items = [
-  { key: 'arrive', name: 'Before you arrive', text: 'A transfer from the airport whatever time you land, the home cleaned and ready, and groceries in the fridge when you walk in.', src: '/images/content/arrive-home.webp', alt: 'A traveller with a suitcase walking to a car waiting with its door open at the airport' },
-  { key: 'there', name: 'While you are there', text: 'Where the complex has the facilities, massage and hamam treatments can be arranged with staff who visit.', src: '/images/content/own-there.webp', alt: 'A therapist preparing a massage table on a terrace above the sea' },
-  { key: 'away', name: 'While you are away', text: "Regular inspections and upkeep, and Memoshome’s own team for repairs, from plumbing and electrics to air conditioning and the garden.", src: '/images/content/own-away.webp', alt: 'A gardener pruning a lemon tree beside a modern home' },
-  { key: 'rent', name: 'If you rent it out', text: 'Help organising lettings, cleaning and changeovers between guests, and the practical side of hosting.', src: '/images/content/own-rent.webp', alt: 'A bright living room and dining table set for guests, with open doors to a terrace and the hills' },
-  { key: 'year', name: 'All year', text: 'The owner app shows your bills, payments, property expenses and rental income in one place. You can order services through it, and reach the team around the clock if something urgent comes up.', src: '/images/content/owner-app.webp', alt: 'An owner checking the Memoshome owner app on his phone on a terrace above the bay' },
-]
+const t = useCopy()
+const base = [
+  { key: 'arrive', src: '/images/content/arrive-home.webp' },
+  { key: 'there', src: '/images/content/own-there.webp' },
+  { key: 'away', src: '/images/content/own-away.webp' },
+  { key: 'rent', src: '/images/content/own-rent.webp' },
+  { key: 'year', src: '/images/content/owner-app.webp' },
+] as const
+const items = computed(() => base.map(b => ({ ...b, ...t.value.own.items[b.key] })))
 const active = ref(0)
 let last = { x: -1, y: -1 }
 const onMove = (i: number, e: PointerEvent) => {
@@ -67,8 +69,8 @@ useReveal(() => {
   <section ref="root" id="ownership" class="own sec sec--flush-top" aria-labelledby="own-title">
     <div class="grid">
       <div class="text">
-        <h2 id="own-title" class="t-h2">A complete ownership experience</h2>
-        <p class="t-lead title-lead">Most of what a home abroad needs happens while you are somewhere else.</p>
+        <h2 id="own-title" class="t-h2">{{ t.own.title }}</h2>
+        <p class="t-lead title-lead">{{ t.own.lead }}</p>
         <ul class="list" role="list">
           <li v-for="(it, i) in items" :key="it.key" ref="rows" class="row" :class="{ 'is-active': active === i }" @pointermove="onMove(i, $event)">
             <h3 class="t-h3">{{ it.name }}</h3>
@@ -76,7 +78,7 @@ useReveal(() => {
             <figure class="inline photo r-landscape" :class="{ 'inline--away': it.key === 'away' }"><img :src="it.src" :alt="it.alt" width="1122" height="1402" loading="lazy" decoding="async" /></figure>
           </li>
         </ul>
-        <p class="note t-note is-soft">Services vary from property to property and are confirmed for each home.</p>
+        <p class="note t-note is-soft">{{ t.own.note }}</p>
       </div>
       <div class="stage-col" aria-hidden="true">
         <figure class="stage">

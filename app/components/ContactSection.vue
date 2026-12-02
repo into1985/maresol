@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const t = useCopy()
 /* Start with a conversation. Three columns: heading t-h2 + line t-lead (1–5) | 3 : 4 photo (6–9) | signature (10–12): name t-h3, role, phone + email, filled Enquire. Text and signature vertically centred to the photo. Footer: SiteFooter.vue. */
 
 /* Motion: the row opens as one event like Purchase — portrait, heading +.4 s, line +.2 s, signature as a block +.2 s. Footer static (last line of the page). ≤ 900 px heading + line, photo, signature, each on its own trigger. */
@@ -15,19 +16,19 @@ useReveal(() => {
     <div class="sec body">
       <div class="grid">
         <div class="text">
-          <h2 ref="title" id="contact-title" class="t-h2">Start with a conversation</h2>
-          <p ref="lead" class="t-lead title-lead note">Every home is different, and so is what people want from one. If you are thinking about Alanya, I am happy to talk it through, whether you already have something in mind or are just starting to look.</p>
+          <h2 ref="title" id="contact-title" class="t-h2">{{ t.contact.title }}</h2>
+          <p ref="lead" class="t-lead title-lead note">{{ t.contact.lead }}</p>
         </div>
-        <figure ref="photo" class="portrait photo r-tall"><img src="/images/content/glenn.webp" alt="Glenn Spydslaug, real estate agent at Maresol" width="1122" height="1402" loading="lazy" decoding="async" /></figure>
+        <figure ref="photo" class="portrait photo r-tall"><img src="/images/content/glenn.webp" :alt="t.contact.alt" width="1122" height="1402" loading="lazy" decoding="async" /></figure>
         <div ref="sign" class="sign">
           <p class="t-h3">Glenn Spydslaug</p>
-          <p class="t-body is-soft role">Real estate agent</p>
+          <p class="t-body is-soft role">{{ t.nav.role }}</p>
           <p class="reach title-lead">
             <a class="t-body u-link" href="tel:+4745818574"><span>+47 458 18 574</span></a>
-            <a class="t-body u-link u-link--icon" href="https://wa.me/4745818574" target="_blank" rel="noopener noreferrer"><span>Message on WhatsApp</span><WaIcon /></a>
+            <a class="t-body u-link u-link--icon" href="https://wa.me/4745818574" target="_blank" rel="noopener noreferrer"><span>{{ t.nav.whatsapp }}</span><WaIcon /></a>
             <a class="t-body u-link" href="mailto:contact@maresol.eu"><span>contact@maresol.eu</span></a>
           </p>
-          <button class="btn btn--solid t-button" type="button" data-enquire>Enquire</button>
+          <button class="btn btn--solid t-button" type="button" data-enquire>{{ t.contact.enquire }}</button>
         </div>
       </div>
     </div>

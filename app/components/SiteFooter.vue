@@ -1,12 +1,15 @@
 <script setup lang="ts">
 /* Footer, shared by the home page and /privacy-policy: © on the left (links to maresol.eu and skippern.yachts), Privacy policy on the right; hover: the line fades, the text turns accent. On the Privacy policy page the link has aria-current. */
-const onPolicy = computed(() => useRoute().path === '/privacy-policy')
+const t = useCopy()
+const lang = useLang()
+const page = usePage()
+const onPolicy = computed(() => page.value === '/privacy-policy')
 </script>
 
 <template>
   <footer class="foot">
-    <p class="t-note is-soft">© 2026 <a href="https://maresol.eu/" target="_blank" rel="noopener noreferrer">Maresol</a>, operated by <a href="https://skippern.yachts/" target="_blank" rel="noopener noreferrer">Skippern Yachts AS</a></p>
-    <p class="t-note is-soft"><NuxtLink to="/privacy-policy" :aria-current="onPolicy ? 'page' : undefined">Privacy policy</NuxtLink></p>
+    <p class="t-note is-soft">© 2026 <a href="https://maresol.eu/" target="_blank" rel="noopener noreferrer">Maresol</a>, {{ t.foot.by }} <a href="https://skippern.yachts/" target="_blank" rel="noopener noreferrer">Skippern Yachts AS</a></p>
+    <p class="t-note is-soft"><NuxtLink :to="langPath(lang, '/privacy-policy')" :aria-current="onPolicy ? 'page' : undefined">{{ t.foot.policy }}</NuxtLink></p>
   </footer>
 </template>
 

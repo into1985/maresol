@@ -45,7 +45,8 @@ const gzp = computed(() => {
   return { x: R.x, y: Math.min(R.y, G.y - Math.sqrt(Math.max(0, need * need - dx * dx))) }
 })
 const pos = (k: string) => (k === 'Oba' ? oba.value : k === 'GZP' ? gzp.value : pt(k))
-const airports = [{ key: 'AYT', label: 'Antalya Airport' }, { key: 'GZP', label: 'Gazipaşa–Alanya\nAirport' }]
+const t = useCopy()
+const airports = computed(() => [{ key: 'AYT', label: t.value.map.ayt }, { key: 'GZP', label: t.value.map.gzp }])
 /* Antalya airport ring distance from the Antalya dot in px: on a narrow map the label stays clear of the Antalya dot and name */
 const aytGap = computed(() => `${(pt('AYT').x - pt('Antalya').x) / unit.value}px`)
 /* Gazipaşa airport: on a narrow map the label's left edge doesn't cross the coastline */
@@ -68,7 +69,7 @@ function measure() {
 /* Routes airport ↔ Alanya: an arched dotted line, an arrow at both ends, the drive time in the middle. px coordinates from the labels' real positions because the ends rest on text; ≤ 700 px no airports and no routes. */
 const ROUTE = { gap: 18, tip: 4, head: 8, half: 3.2, text: 10 }
 type Pt = { x: number, y: number }
-const ROUTES = [{ k: 'AYT', time: '~ 2 h' }, { k: 'GZP', time: '30–45 min' }]
+const ROUTES = computed(() => [{ k: 'AYT', time: t.value.map.aytTime }, { k: 'GZP', time: t.value.map.gzpTime }])
 type Route = { lines: string[], heads: string[], text: Pt, full: string }
 const routes = ref<Record<string, Route>>({})
 function drawRoute() {
@@ -241,7 +242,7 @@ useReveal(() => {
 
 <template>
   <section id="alanya" class="where sec sec--flush-top" aria-labelledby="where-title">
-      <h2 id="where-title" ref="title" class="t-h2 where-title">Where is Alanya?</h2>
+      <h2 id="where-title" ref="title" class="t-h2 where-title">{{ t.map.title }}</h2>
 
       <figure ref="fig" class="map" :style="{ aspectRatio: `${W} / ${H}` }">
         <canvas ref="sea" class="map-sea" aria-hidden="true"></canvas>
@@ -268,7 +269,7 @@ useReveal(() => {
         </svg>
         <span v-for="r in ROUTES" :key="r.k" :data-time="r.k" aria-hidden="true" class="t-map-time lbl route-t" :style="routes[r.k] ? { left: `${routes[r.k]!.text.x}px`, top: `${routes[r.k]!.text.y}px` } : { visibility: 'hidden' }">{{ r.time }}</span>
 
-        <span class="t-map-sea lbl lbl--sea" :style="pct(pt('sea').x, pt('sea').y)">Mediterranean Sea</span>
+        <span class="t-map-sea lbl lbl--sea" :style="pct(pt('sea').x, pt('sea').y)">{{ t.map.sea }}</span>
 
         <span v-for="t in towns" :key="t.key" :data-pt="t.key" class="dot" :class="{ 'dot--main': t.main }" :style="pct(pos(t.key).x, pos(t.key).y)" />
         <span v-for="a in airports" :key="a.key" :data-pt="a.key" class="ring" :style="pct(pos(a.key).x, pos(a.key).y)" />
@@ -276,7 +277,7 @@ useReveal(() => {
         <span v-for="t in towns" :key="t.key + '-l'" :data-lbl="t.key" class="lbl" :class="[t.main ? 't-map-main' : 't-map-place', `lbl--${t.at}`, t.m && `lbl-m--${t.m}`]" :style="pct(pos(t.key).x, pos(t.key).y)">{{ t.key }}</span>
         <span v-for="a in airports" :key="a.key + '-l'" :data-lbl="a.key" class="t-map-air t-map-air--lines lbl lbl--air" :class="`lbl--${a.key}`" :style="{ ...pct(pos(a.key).x, pos(a.key).y), '--map-air-gap': a.key === 'AYT' ? aytGap : gzpGap }">{{ a.label }}</span>
 
-        <figcaption class="sr-only">Map of the southern Turkish coast: Antalya and Antalya Airport in the west, Alanya and Oba further east, and Gazipaşa–Alanya Airport east of Alanya. By road, Alanya is about two hours from Antalya Airport and 30 to 45 minutes from Gazipaşa–Alanya Airport.</figcaption>
+        <figcaption class="sr-only">{{ t.map.caption }}</figcaption>
       </figure>
   </section>
 </template>

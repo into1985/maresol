@@ -29,6 +29,7 @@ export default defineEventHandler(async (event) => {
   if (!key) throw createError({ statusCode: 500, statusMessage: 'Email is not configured' })
 
   const rows: [string, string][] = [['Name', name], [isEmail(contact) ? 'Email' : 'Phone', contact], ['Looking for', intent || '—'], ['Message', message || '—']]
+  if (body.lang === 'no') rows.push(['Page language', 'Norwegian'])
   const text = rows.map(([k, v]) => `${k}: ${v}`).join('\n\n') + '\n\n—\nSent from the enquiry form on the Maresol / Memoshome website.'
   const html = `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#15292B">${rows
     .map(([k, v]) => `<p style="margin:0 0 14px"><strong>${k}</strong><br>${esc(v).replace(/\n/g, '<br>')}</p>`)

@@ -1,35 +1,49 @@
 <script setup lang="ts">
 import jsonld from '~/data/jsonld.json'
 
-const title = 'Homes in Alanya, Built and Managed by Memoshome | Maresol'
-const description = 'Memoshome builds homes in Oba and around Alanya, and looks after them once they are yours. Four selected projects, and how buying and owning work in Turkey.'
+definePageMeta({ alias: ['/no'] })
+const lang = useLang()
+const t = useCopy()
 const site = useRuntimeConfig().public.siteUrl
-const share = 'Homes built by Memoshome in Oba and around Alanya, with a local team that stays with you after the purchase.'
+const page = computed(() => site + langPath(lang.value, '/'))
+const image = `${site}/maresol-Open-Graphic.jpg`
 
 useSeoMeta({
-  title,
-  description,
+  title: () => t.value.seo.title,
+  description: () => t.value.seo.description,
   ogType: 'website',
   ogSiteName: 'Maresol',
-  ogLocale: 'en_GB',
-  ogTitle: 'A home in Alanya, and someone to look after it',
-  ogDescription: share,
-  ogUrl: `${site}/`,
-  ogImage: `${site}/maresol-Open-Graphic.jpg`,
+  ogLocale: () => (lang.value === 'no' ? 'nb_NO' : 'en_GB'),
+  ogLocaleAlternate: () => (lang.value === 'no' ? 'en_GB' : 'nb_NO'),
+  ogTitle: () => t.value.seo.shareTitle,
+  ogDescription: () => t.value.seo.share,
+  ogUrl: () => page.value,
+  ogImage: image,
   ogImageWidth: 1200,
   ogImageHeight: 630,
-  ogImageAlt: 'A Memoshome residential project in Alanya, with the sea in the background',
+  ogImageAlt: () => t.value.seo.imageAlt,
   twitterCard: 'summary_large_image',
-  twitterTitle: 'A home in Alanya, and someone to look after it',
-  twitterDescription: share,
-  twitterImage: `${site}/maresol-Open-Graphic.jpg`
+  twitterTitle: () => t.value.seo.shareTitle,
+  twitterDescription: () => t.value.seo.share,
+  twitterImage: image
 })
 
-// canonical + JSON-LD
-useHead({
-  link: [{ rel: 'canonical', href: `${site}/` }],
-  script: [{ type: 'application/ld+json', innerHTML: JSON.stringify(jsonld) }]
+/* JSON-LD: the WebPage and the list of homes follow the page language */
+const ld = computed(() => {
+  const s = t.value.seo
+  const g = structuredClone(jsonld) as { '@graph': Record<string, any>[] }
+  const web = g['@graph'].find(n => n['@type'] === 'WebPage')!
+  Object.assign(web, { url: page.value, name: s.pageName, description: s.description, inLanguage: lang.value === 'no' ? 'nb' : 'en-GB' })
+  const list = g['@graph'].find(n => n['@type'] === 'ItemList')!
+  list.name = s.listName
+  for (const { item } of list.itemListElement) {
+    if (item.description) item.description = s.prada
+    item.amenityFeature?.forEach((f: { name: string }, i: number) => { f.name = s.amenities[i]! })
+  }
+  return JSON.stringify(g)
 })
+useLangHead('/')
+useHead({ script: [{ type: 'application/ld+json', innerHTML: ld }] })
 </script>
 
 <template>
