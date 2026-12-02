@@ -1,16 +1,12 @@
 <script setup lang="ts">
-/* Faas 2.4 „Choosing a home", A „Astmed" (kasutaja Photoshopi kavand 2026-11-22).
-   Vasakul pealkiri + lead + joon + hinnalause (1–4), püstjoon, paremal kaks veergu; fotod kõrgenevad
-   (4 : 5 → 2 : 3), alaservad ühel joonel (kliendi soov 2026-12-01: New homes välja, Villas → houses; demo homes-two A), fotol teksti pole (kasutaja 2026-11-22); all kategooria + tekst + näide.
-   Näide-link Maresolile = kohatäide. Testvariandid (0, B, C) ja lüliti eemaldatud enne live'i (2026-11-23). Fotod ajutised. */
+/* Choosing a home. Left: heading + lead + rule + price line (1–4), a vertical rule, right: two columns; the photos step up (4 : 5 → 2 : 3) with bottoms on one line, no text on photos; below each: category + text + link. */
 const intro = 'Through Maresol you can choose from new homes Memoshome is still building, where you can buy early and pay in stages, and finished homes across Alanya, ready to use.'
 const kinds = [
   { key: 'sea', lines: ['Apartments by', 'the sea'], text: 'Furnished apartments a short walk from the beach, in complexes with pools and a hamam. Easy to use for a few weeks at a time and, where allowed, to rent out while you are away.', cta: 'View apartments', href: 'https://maresol.eu/properties?propertyTypes=apartment', src: '/images/content/apartments.webp', w: 1254, h: 1254, alt: 'Renda Park, a completed Memoshome residential complex in Oba' },
   { key: 'villa', lines: ['Villas on', 'the hill'], text: 'Private houses above Alanya with their own pools, terraces and views across the coast. Room for family and guests, and enough privacy to feel far from the town below.', cta: 'View villas', href: 'https://maresol.eu/properties?propertyTypes=house', src: '/images/content/villas.webp', w: 971, h: 1619, alt: 'Modern villa with a garden and private pool beside a wooded hillside' },
 ]
 
-/* Faas 5 (MOTION.md, kasutaja 2026-11-23): pealkiri + lead · joon + hinnalause · fotod rühmana (trigger = kõrgeim foto,
-   vasakult paremale .12 s) · kaartide tekstid rühmana (iga kaart tervikuna). ≤ 900 px kaardid üksteise all → iga foto ja tekst oma triggeril. */
+/* Motion: heading + lead · rule + price line · photos as a group (trigger = tallest photo, left to right .12 s) · card texts as a group (each card as a whole). ≤ 900 px cards stacked → each photo and text on its own trigger. */
 const root = ref<HTMLElement | null>(null)
 useReveal(() => {
   const r = root.value!
@@ -55,8 +51,8 @@ useReveal(() => {
 figure { margin: 0; }
 p, h3, ul { margin-block: 0; }
 ul { padding: 0; list-style: none; }
-.title-lead { margin-top: var(--title-lead); }   /* base.css väärtus; kohalik p-nullimine kirjutas selle üle */
-.title-text { margin-top: var(--title-text); }   /* t-h3 → oma tekst, sama mis Ownership */
+.title-lead { margin-top: var(--title-lead); }   /* restores the base.css value; the local p reset overrode it */
+.title-text { margin-top: var(--title-text); }
 .grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); column-gap: var(--gutter); }
 .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
@@ -64,34 +60,32 @@ ul { padding: 0; list-style: none; }
 .rule { display: block; width: var(--head-gap); margin-block: var(--head-gap) var(--title-lead); border-top: var(--hair) solid var(--rule); }
 .kinds { grid-column: 5 / 13; padding-left: var(--gutter); border-left: var(--hair) solid var(--rule); }
 .ex { margin-top: var(--title-lead); }
-.link { color: var(--accent); cursor: pointer; }   /* joon: base.css .u-link; hoveril siin kiri ink + nool paremale (kasutaja 2026-11-23) */
+.link { color: var(--accent); cursor: pointer; }   /* line: base.css .u-link; here hover turns the text ink and moves the arrow right */
 .arr { display: inline-block; transition: translate var(--dur-line) var(--ease-ui); }
 @media (hover: hover) and (pointer: fine) {
   .link:hover { color: var(--ink); }
   .link:hover .arr { translate: var(--arrow-shift) 0; }
 }
 
-/* „Astmed": fotod kõrgenevad, alaservad ühel joonel */
+/* steps: the photos grow, bottoms on one line */
 .a { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto auto auto; column-gap: var(--gutter); }
 .a-item { display: grid; grid-row: span 4; grid-template-rows: subgrid; }
 .a-top { align-self: end; }
 .a-photo { position: relative; aspect-ratio: 4 / 5; }
 .a-item:nth-child(2) .a-photo { aspect-ratio: 2 / 3; }
-.a-title { margin-top: var(--gap); }   /* foto → oma nimi: üks kaart (--head-gap oli sektsiooni rolli vahe, mõjus pärast --title-text-i liiga suurena) */
-/* Kaks rida etteantud kohast (kasutaja 2026-11-22: „the hill" teisele reale nagu teistel), aga ainult kui veerg mahutab
-   pikima esimese rea („Apartments by" ≈ 6.15 × t-h3; t-h3 on ≤ 1300 px juures 26 px → 160 px). Kitsamas veerus
-   (~900–985 px ekraan) tavaline murdumine, muidu läheks pealkiri kolmele reale. */
-.a-title { container-type: inline-size; }   /* NB: mitte .a-item-il — konteiner lülitab subgridi välja */
-@container (min-width: 10.25rem) { .a-title .ln { display: block; } }   /* veeru laius, mitte ekraani murdepunkt */
+.a-title { margin-top: var(--gap); }   /* photo → its title: one card */
+/* Two lines at the given break, but only when the column fits the longest first line (“Apartments by” ≈ 6.15 × t-h3; t-h3 is 26 px at ≤ 1300 px → 160 px). Narrower columns wrap normally, otherwise the title would take three lines. */
+.a-title { container-type: inline-size; }   /* NB: not on .a-item — a container disables subgrid */
+@container (min-width: 10.25rem) { .a-title .ln { display: block; } }   /* column width, not a viewport breakpoint */
 
 @media (max-width: 900px) {
   .grid { grid-template-columns: minmax(0, 1fr); }
   .intro, .kinds { grid-column: 1; grid-row: auto; }
-  .intro > .t-lead { margin-top: var(--title-gap); }   /* pealkiri → lead: ühine mobiilivahe */
+  .intro > .t-lead { margin-top: var(--title-gap); }
   .kinds { padding-left: 0; border-left: 0; margin-top: var(--head-gap); }
   .a { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: var(--head-gap); }
   .a-item { display: block; grid-row: auto; }
-  .a-title .ln { display: inline; }   /* telefonis tavaline murdumine */
-  .a-item .a-photo, .a-item:nth-child(n) .a-photo { aspect-ratio: 1; }   /* mobiilis ruut (kasutaja 2026-11-23) */
+  .a-title .ln { display: inline; }
+  .a-item .a-photo, .a-item:nth-child(n) .a-photo { aspect-ratio: 1; }
 }
 </style>

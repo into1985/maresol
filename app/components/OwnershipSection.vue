@@ -1,10 +1,6 @@
 <script setup lang="ts">
 import type { Unit } from '~/composables/useMotion'
-/* Faas 2.6 „A complete ownership experience" (viimistletud 2026-11-22, demo /_demo/ownership-refine).
-   Pealkiri, lead, read ja märkus vasakus veerus (1–7); foto paremal (8–13) algab pealkirja ülaservast,
-   kõrgus ≤ 78 svh, kleepub ja kerib kaasa kogu vasaku veeru ulatuses (lõpus allkiri märkuse joonel).
-   Foto ja allkiri vahetuvad aktiivse rea järgi: kerimisel keskjoon, hiirega päris liigutusel.
-   Telefonis foto iga rea juures. Fotod images/content/ (1122 × 1402). */
+/* A complete ownership experience. Heading, lead, rows and note in the left column (1–7); the photo on the right (8–13) starts at the heading top, height ≤ 78svh, and sticks through the whole left column (the caption ends on the note line). Photo and caption follow the active row: by the scroll line, or on real mouse movement. Phone: a photo in each row. Photos images/content/ (1122 × 1402). */
 const items = [
   { key: 'arrive', name: 'Before you arrive', text: 'A transfer from the airport whatever time you land, the home cleaned and ready, and groceries in the fridge when you walk in.', src: '/images/content/arrive-home.webp', alt: 'A traveller with a suitcase walking to a car waiting with its door open at the airport' },
   { key: 'there', name: 'While you are there', text: 'Where the complex has the facilities, massage and hamam treatments can be arranged with staff who visit.', src: '/images/content/own-there.webp', alt: 'A therapist preparing a massage table on a terrace above the sea' },
@@ -23,7 +19,7 @@ const rows = ref<HTMLElement[]>([])
 let raf = 0
 const pickByScroll = () => {
   raf = 0
-  const mid = window.innerHeight * .6   /* vahetusjoon 60 %: „All year" vahetub, kui foto on veel kleepunud (keskjoonel alles pärast sticky lõppu, 70 % juures read 2–3 enne kleepumist) */
+  const mid = window.innerHeight * .6   /* switch line at 60 %: “All year” switches while the photo is still sticky (at the centre line only after the sticky ends; at 70 % rows 2–3 switched before sticking) */
   let best = 0
   rows.value.forEach((el, i) => { if (el.getBoundingClientRect().top <= mid) best = i })
   const end = rows.value.length - 1
@@ -34,11 +30,9 @@ const onScroll = () => { if (!raf) raf = requestAnimationFrame(pickByScroll) }
 onMounted(() => { window.addEventListener('scroll', onScroll, { passive: true }); pickByScroll() })
 onBeforeUnmount(() => { window.removeEventListener('scroll', onScroll); if (raf) cancelAnimationFrame(raf) })
 
-/* Faas 5 (2026-11-23): ainult esimene sisenemine, vahetus jääb. Foto K2 (raamis settib hetkel aktiivne foto), pealkiri +.4 s,
-   lead + allkiri +.2 s; read (h3, tekst +.2 s) ja märkus oma triggeril; peenjooned paigal. ≤ 900 px rea foto omaette K2. */
+/* Motion: first entry only, the switching stays. Photo (the active one settles in the frame), heading +.4 s, lead + caption +.2 s; rows (h3, text +.2 s) and note on their own triggers; hairlines static. ≤ 900 px each row photo on its own. */
 const root = ref<HTMLElement>()
-/* Rea peenjoon(ed) avanevad koos rea tekstiga (kasutaja 2026-11-23: muidu oli enne sisu näha tühi joonte raam).
-   Peidus läbipaistvad, avangul tuhmuvad teksti kestuse ja kõveraga; aktiivse rea tume joon samuti alles siis. */
+/* Row hairlines reveal with the row text (otherwise an empty frame of lines showed first). Transparent while hidden, they fade with the text duration and curve; the active row's dark line only then too. */
 const withLine = (row: HTMLElement, u: Unit): Unit => {
   const T = MOTION.text
   let t = 0
@@ -114,7 +108,7 @@ ul { padding: 0; list-style: none; }
 .inline { display: none; }
 .note { padding-top: var(--gap); }
 
-/* veerg venib kogu vasaku veeru kõrguseks → sticky kerib kaasa kuni märkuse jooneni */
+/* the column stretches to the left column's height → the sticky photo runs until the note line */
 .stage-col { grid-column: 8 / 13; }
 .stage { position: sticky; top: var(--head-gap); width: min(100%, var(--sticky-photo-w)); }
 .frame { display: grid; }
@@ -127,9 +121,9 @@ ul { padding: 0; list-style: none; }
 @media (max-width: 900px) {
   .grid { grid-template-columns: minmax(0, 1fr); }
   .text { grid-column: 1; }
-  .text > .t-lead { margin-top: var(--title-gap); }   /* pealkiri → lead: ühine mobiilivahe */
-  .row, .row:last-child { border-block: 0; }   /* virnas vaates peenjooni pole (kasutaja 2026-11-23) */
-  .inline { display: block; min-height: 0; margin-top: var(--title-lead); aspect-ratio: 4 / 3; }   /* 4 : 3 kärbe (cover), mitte püstfoto loomulik kõrgus */
+  .text > .t-lead { margin-top: var(--title-gap); }
+  .row, .row:last-child { border-block: 0; }   /* stacked view has no hairlines */
+  .inline { display: block; min-height: 0; margin-top: var(--title-lead); aspect-ratio: 4 / 3; }   /* 4 : 3 crop (cover), not the portrait's natural height */
   .inline--away img { object-position: 50% 68%; }
   .stage-col { display: none; }
 }

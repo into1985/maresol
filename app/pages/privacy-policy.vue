@@ -1,8 +1,5 @@
 <script setup lang="ts">
-/* Privacy policy alamleht (2026-11-22). Copy kasutajalt; [nurksulgudes] kohatäited jäävad, kuni Skippern need kinnitab.
-   Paigutus lehe olemasolevast keelest: pealkiri t-display, all kuupäev t-note; register = read peenjoontega
-   (pealkiri t-h3 1–4 | tekst t-body 5–12, lugemislaius --measure), sama 4 | 8 jaotus nagu Alanya ja Homes.
-   „Who we share it with" lõikude rõhusõnad sildiks (t-label), sest body-fondil pole bold-lõiget. */
+/* Privacy policy page. Layout from the page's own language: t-display title, t-note date below; a register of rows with hairlines (title t-h3 1–4 | text t-body 5–12, reading width --measure), the same 4 | 8 split as Alanya and Homes. Emphasis words in “Who we share it with” use t-label, because the body font has no bold. */
 const site = useRuntimeConfig().public.siteUrl
 useHead({ link: [{ rel: 'canonical', href: `${site}/privacy-policy` }] })
 useSeoMeta({
@@ -19,7 +16,7 @@ useSeoMeta({
   <main class="pp">
     <header class="pp-head">
       <h1 class="t-display">Privacy policy</h1>
-      <p class="t-note is-soft title-lead">Last updated: [date]</p>
+      <p class="t-note is-soft title-lead">Last updated: 2 December 2026</p>
     </header>
 
     <div class="rows">
@@ -52,9 +49,9 @@ useSeoMeta({
         <div class="txt t-body">
           <dl class="parties">
             <dt class="t-label">Memoshome</dt>
-            <dd>Where it is needed to answer your enquiry, for example to arrange viewings in Alanya, we share your name, contact details and message with our partner Memoshome in Turkey. Turkey is outside the European Economic Area. We share only what your enquiry requires, [under the safeguards required by GDPR].</dd>
+            <dd>Where it is needed to answer your enquiry, for example to arrange viewings in Alanya, we share your name, contact details and message with our partner Memoshome in Turkey. Turkey is outside the European Economic Area. We share only what your enquiry requires. Because this transfer is needed to answer your request, it is based on Article 49(1)(b) GDPR.</dd>
             <dt class="t-label">Service providers</dt>
-            <dd>Companies that host this site and deliver its emails [(hosting provider), (email service)] process data on our behalf and only on our instructions.</dd>
+            <dd>Vercel Inc. hosts this site and Resend delivers the enquiry emails. Both are based in the United States, process data on our behalf and only on our instructions, and protect transfers from the European Economic Area under the EU–US Data Privacy Framework and the EU Standard Contractual Clauses. Our email provider also stores the enquiries we receive.</dd>
           </dl>
           <p>We do not sell, trade or rent your personal data.</p>
         </div>
@@ -63,14 +60,14 @@ useSeoMeta({
       <section class="row grid" aria-labelledby="pp-keep">
         <h2 id="pp-keep" class="t-h3">How long we keep it</h2>
         <div class="txt t-body">
-          <p>We keep your enquiry for as long as we are in contact with you, and delete it [24 months] after our last contact, unless the law requires us to keep records for longer, for example after a purchase.</p>
+          <p>We keep your enquiry for as long as we are in contact with you, and delete it 24 months after our last contact, unless the law requires us to keep records for longer, for example after a purchase.</p>
         </div>
       </section>
 
       <section class="row grid" aria-labelledby="pp-cookies">
         <h2 id="pp-cookies" class="t-h3">Cookies</h2>
         <div class="txt t-body">
-          <p>[This page does not use cookies or tracking.]</p>
+          <p>This page does not use cookies. We count visits with Vercel Web Analytics, which works without cookies and does not identify you.</p>
         </div>
       </section>
 
@@ -98,7 +95,7 @@ useSeoMeta({
 h1, h2, p, dl, dd { margin: 0; }
 a { color: inherit; }
 
-/* ülemine vahe = hero raam (päis + --bar-gap), sisu sisukonteineris */
+/* top space = the hero frame (header + --bar-gap), content in the content container */
 .pp { padding: var(--frame-y) var(--pad-x) var(--sec); }
 .rows { margin-top: var(--head-gap); }
 .row { padding-block: var(--head-gap); border-top: var(--hair) solid var(--rule); }
@@ -106,9 +103,9 @@ a { color: inherit; }
 .row h2 { grid-column: 1 / 5; }
 .txt { grid-column: 5 / 13; max-width: var(--measure); }
 .txt > * + * { margin-top: var(--title-lead); }
-/* tekstilingid: joon ja hover base.css .u-link (joon kaob vasakult paremale, kiri aktsent; kasutaja 2026-11-23) */
+/* text links: line and hover from base.css .u-link */
 
-/* osapooled: silt → oma tekst tihedalt, järgmine silt lõiguvahega */
+/* parties: label → its text tight, the next label after a paragraph gap */
 .parties dd { margin-top: var(--s-2); }
 .parties dd + dt { margin-top: var(--title-lead); }
 

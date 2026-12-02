@@ -1,6 +1,5 @@
 <script setup lang="ts">
-/* Footer (tõstetud ContactSectionist 2026-11-22, et sama rida oleks ka /privacy-policy lehel):
-   © vasakul (Maresol link → maresol.eu, kliendi soov 2026-11-30; Skippern Yachts AS link → skippern.yachts, sama stiil kui Privacy policy), Privacy policy paremal; hover: joon tuhmub, kiri aktsent, joon --rule. Privacy policy lehel link märgitud aria-current. */
+/* Footer, shared by the home page and /privacy-policy: © on the left (links to maresol.eu and skippern.yachts), Privacy policy on the right; hover: the line fades, the text turns accent. On the Privacy policy page the link has aria-current. */
 const onPolicy = computed(() => useRoute().path === '/privacy-policy')
 </script>
 
@@ -13,13 +12,13 @@ const onPolicy = computed(() => useRoute().path === '/privacy-policy')
 
 <style scoped>
 p { margin-block: 0; }
-/* hoveril joon tuhmub ära (liikumiseta) ja kiri muutub aktsendiks (kasutaja 2026-11-23) */
+/* hover: the line fades away (no motion) and the text turns accent */
 a { color: inherit; text-decoration-color: currentColor; transition: color var(--dur-ui) var(--ease-ui), text-decoration-color var(--dur-ui) var(--ease-ui); }
 @media (hover: hover) and (pointer: fine) { a:hover { color: var(--accent); text-decoration-color: transparent; } }
 .foot {
   margin-inline: var(--pad-x); padding-block: var(--gap); border-top: var(--hair) solid var(--rule);
   display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-2) var(--gutter);
 }
-/* mobiilis read üksteise all keskel (kasutaja 2026-11-23) */
+/* mobile: rows stacked and centred */
 @media (max-width: 700px) { .foot { flex-direction: column; align-items: center; text-align: center; } }
 </style>

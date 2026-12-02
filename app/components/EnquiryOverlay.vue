@@ -1,15 +1,5 @@
 <script setup lang="ts">
-/* Päringu-overlay „Kaart keskel" (Faas 3 päringu demo A, kinnitatud 2026-11-21). Copy: Enquire · Name ·
-   Email or phone · Message · [Send] · teavitusrida + Privacy policy; tänusõnum „Thank you. Your enquiry has been
-   received." Saatmine: POST /api/enquiry → Resend (server/api/enquiry.post.ts, 2026-12-02); saatmise ajal „Sending…",
-   vea korral teade nupu kohal, tänuvaade alles pärast õnnestumist. Peidetud lõksuväli „company" (honeypot).
-   Kaart lehe keskel, kogu leht (ka päis) tumendatud ja hägune. Fookus kaardil (mitte väljal), Esc / klõps
-   tumendusel sulgeb, kerimine lukus, fookus tagasi avajale. X pealkirja real ja paigal; spellcheck välja,
-   autofill-taust maha; sõnumiväli kasvab ainult nii palju, kui vaba ruumi jääb (põrand 2 rida).
-   Esimene väli „What are you looking for?” (kliendi ettepanek 2026-11-26, valikuline): hiirega oma loend lehe stiilis,
-   puutel brauseri select; „Choose one” ainult väljal. Nool suunaga, ilma pööramise animatsioonita.
-   ≤ 820 px kõrge: tihedamad vahed. ≤ 700 px lai: täisekraan, foto vormi kohal (kasutaja 2026-11-25).
-   Avajad: iga [data-enquire] nupp lehel (päis, menüü, hero, kontakt). */
+/* Enquiry overlay. Centred card over a dimmed, blurred page (header included). Focus goes to the card (not a field); Esc or a click on the dim closes it, scrolling is locked, focus returns to the opener. X on the heading row and fixed; spellcheck off, autofill background removed; the message field grows only into free space (2 rows minimum). Sending: POST /api/enquiry → Resend (server/api/enquiry.post.ts); “Sending…” while busy, an error above the button, the thanks view only after success. Hidden honeypot field “company”. First field “What are you looking for?” (optional): custom list with a mouse, native select on touch. ≤ 820 px tall: tighter spacing. ≤ 700 px wide: full screen, photo above the form. Openers: every [data-enquire] button on the page. */
 const open = ref(false)
 const sent = ref(false)
 const f = reactive({ intent: '', name: '', contact: '', message: '', company: '' })
@@ -18,7 +8,7 @@ const failed = ref(false)
 const intents = ['A holiday home for personal use', 'A home with rental income potential', 'An investment property', 'A permanent home in Alanya', 'Just exploring the possibilities']
 const err = reactive({ name: '', contact: '' })
 const sheet = ref<HTMLElement | null>(null)
-/* valikuloend: hiirega oma (lehe stiilis), puutel brauseri select */
+/* intent list: custom (page style) with a mouse, native select on touch */
 const fine = ref(false), lo = ref(false), ai = ref(0)
 const lb = ref<HTMLElement | null>(null), pickEl = ref<HTMLElement | null>(null), pickBtn = ref<HTMLElement | null>(null)
 const openList = () => { lo.value = true; ai.value = Math.max(0, intents.indexOf(f.intent)); nextTick(() => lb.value?.focus()) }
@@ -32,7 +22,7 @@ const listKey = (e: KeyboardEvent) => {
   else if (e.key === 'Home') { e.preventDefault(); ai.value = 0 }
   else if (e.key === 'End') { e.preventDefault(); ai.value = n - 1 }
   else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(ai.value) }
-  else if (e.key === 'Escape') { e.stopPropagation(); closeList() }   /* Esc sulgeb ainult loendi, mitte vormi */
+  else if (e.key === 'Escape') { e.stopPropagation(); closeList() }   /* Esc closes only the list, not the form */
   else if (e.key === 'Tab') closeList(false)
 }
 const scroller = ref<HTMLElement | null>(null)
@@ -55,7 +45,7 @@ const setOpen = (v: boolean, from?: HTMLElement | null) => {
   lo.value = false
   document.documentElement.style.overflow = v ? 'hidden' : ''
   if (v) {
-    /* menüüst avades on avaja sulgemisel inert → fookus menüü nupule */
+    /* opened from the menu: the opener is inert when the overlay closes → focus the menu button */
     const menu = from?.closest<HTMLElement>('[role="dialog"][id]')
     opener = (menu && document.querySelector<HTMLElement>(`[aria-controls="${menu.id}"]`)) || from || null
     nextTick(() => { sheet.value?.focus(); fit() })
@@ -84,7 +74,7 @@ const send = async () => {
 const onKey = (e: KeyboardEvent) => {
   if (!open.value) return
   if (e.key === 'Escape') setOpen(false)
-  if (e.key === 'Tab' && sheet.value) {   /* fookus jääb dialoogi sisse */
+  if (e.key === 'Tab' && sheet.value) {   /* keep focus inside the dialog */
     const els = [...sheet.value.querySelectorAll<HTMLElement>('a[href], button, input, select, textarea')].filter(el => el.offsetParent)
     const first = els[0], last = els[els.length - 1]
     if (e.shiftKey && (document.activeElement === first || document.activeElement === sheet.value)) { e.preventDefault(); last?.focus() }
@@ -122,12 +112,12 @@ onBeforeUnmount(() => { window.removeEventListener('keydown', onKey); document.r
           <div class="field">
             <label id="enq-intent-l" class="t-label" for="enq-intent">What are you looking for?</label>
             <span ref="pickEl" class="pick" :class="{ 'is-open': lo }">
-              <!-- puutel brauseri / süsteemi valija; „Choose one" ainult väljal, mitte loendis -->
+              <!-- touch: browser / system picker; “Choose one” only on the field, not in the list -->
               <select v-if="!fine" id="enq-intent" v-model="f.intent" class="t-body" name="intent" :class="{ 'is-empty': !f.intent }">
                 <option value="" disabled hidden>Choose one</option>
                 <option v-for="o in intents" :key="o" :value="o">{{ o }}</option>
               </select>
-              <!-- hiirega oma loend lehe stiilis -->
+              <!-- mouse: custom list in page style -->
               <template v-else>
                 <button id="enq-intent" ref="pickBtn" type="button" class="pick-btn t-body" :class="{ 'is-empty': !f.intent }" aria-haspopup="listbox" :aria-expanded="lo" aria-labelledby="enq-intent-l enq-intent" @click="lo ? closeList() : openList()" @keydown="btnKey">{{ f.intent || 'Choose one' }}</button>
                 <ul ref="lb" class="pick-list" :class="{ 'is-on': lo }" role="listbox" tabindex="-1" aria-labelledby="enq-intent-l" :aria-activedescendant="lo ? `enq-o${ai}` : undefined" @keydown="listKey">
@@ -151,7 +141,7 @@ onBeforeUnmount(() => { window.removeEventListener('keydown', onKey); document.r
             <label class="t-label" for="enq-msg">Message</label>
             <textarea id="enq-msg" ref="msg" v-model="f.message" class="t-body" name="message" rows="2" spellcheck="false" @input="fit" />
           </div>
-          <!-- lõksuväli robotitele: inimesele nähtamatu ja klaviatuurile kättesaamatu -->
+          <!-- honeypot for bots: invisible to people and unreachable by keyboard -->
           <div class="trap" aria-hidden="true"><label for="enq-company">Company</label><input id="enq-company" v-model="f.company" type="text" name="company" tabindex="-1" autocomplete="off"></div>
           <p v-if="failed" class="err t-note" role="alert">Sorry, your enquiry could not be sent. Please try again, or email <a href="mailto:contact@maresol.eu">contact@maresol.eu</a>.</p>
           <div class="send">
@@ -167,18 +157,18 @@ onBeforeUnmount(() => { window.removeEventListener('keydown', onKey); document.r
 
 <style scoped>
 p, figure, h2 { margin: 0; }
-.pic { display: none; }   /* ainult ≤ 700 px */
+.pic { display: none; }   /* ≤ 700 px only */
 a { color: inherit; }
 
-/* ---------- tumendus kogu lehe peal (ka päisel) ---------- */
+/* ---------- dim over the whole page (header included) ---------- */
 .dim {
   position: fixed; inset: 0; z-index: var(--z-overlay);
-  opacity: 0; visibility: hidden; transition: opacity var(--dur-out) var(--ease-ui), visibility 0s linear var(--dur-out);   /* sulgemine --dur-out, avamine nagu enne */
+  opacity: 0; visibility: hidden; transition: opacity var(--dur-out) var(--ease-ui), visibility 0s linear var(--dur-out);   /* closing uses --dur-out */
 }
 .dim { background: var(--dim); backdrop-filter: blur(var(--blur)); -webkit-backdrop-filter: blur(var(--blur)); }
 .is-open .dim { opacity: 1; visibility: visible; transition: opacity var(--dur-ui) var(--ease-ui), visibility 0s linear; }
 
-/* ---------- kaart / paneel ---------- */
+/* ---------- card / panel ---------- */
 .sheet {
   position: fixed; inset: 0; margin: auto; height: fit-content; z-index: calc(var(--z-overlay) + 1);
   display: flex; flex-direction: column;
@@ -189,14 +179,14 @@ a { color: inherit; }
   transition: opacity var(--dur-out) var(--ease-ui), visibility 0s linear var(--dur-out), translate 0s linear var(--dur-out);
 }
 .sheet:focus { outline: none; }
-.is-open .sheet { opacity: 1; visibility: visible; translate: none; transition: opacity var(--dur-in) var(--ease-ui), visibility 0s linear, translate var(--dur-in) var(--ease-ui); }   /* Faas 5: kaart tõuseb, sulgemine ainult tuhmub */
-/* pealkiri ja X ühel real, X jääb paigale ka siis, kui sisu kerib */
+.is-open .sheet { opacity: 1; visibility: visible; translate: none; transition: opacity var(--dur-in) var(--ease-ui), visibility 0s linear, translate var(--dur-in) var(--ease-ui); }   /* motion: the card rises, closing only fades */
+/* heading and X on one row; X stays put when the content scrolls */
 .top { display: flex; justify-content: space-between; align-items: center; gap: var(--gutter); }
 .close { display: inline-flex; align-items: center; justify-content: center; min-width: var(--hit); min-height: var(--hit); margin-right: calc(-1 * var(--s-3)); }
 .close svg { width: var(--icon); height: var(--icon); fill: none; stroke: currentColor; stroke-width: 1.5; }
 .scroll { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; margin-top: var(--head-gap); }
 
-/* ---------- vorm ---------- */
+/* ---------- form ---------- */
 .form { display: flex; flex-direction: column; gap: var(--gap); }
 .field { display: flex; flex-direction: column; }
 .field label { color: var(--soft); }
@@ -208,7 +198,7 @@ a { color: inherit; }
 }
 .field input:focus, .field textarea:focus, .field select:focus, .is-error input { border-bottom-color: var(--ink); }
 .field textarea { display: block; overflow: auto; }
-/* valik: brauseri oma select (telefonis süsteemi valija), kujult nagu teised väljad */
+/* select: native (system picker on phones), shaped like the other fields */
 .pick { position: relative; display: block; }
 .field select { appearance: none; -webkit-appearance: none; padding-right: calc(var(--icon) + var(--s-2)); cursor: pointer; }
 .field select.is-empty, .pick-btn.is-empty { color: var(--soft); }
@@ -218,7 +208,7 @@ a { color: inherit; }
 }
 .pick-btn:focus { outline: none; }
 .pick.is-open .pick-btn, .pick-btn:hover { border-bottom-color: var(--ink); }
-/* loend välja all: lehe pind + peenjoon nagu kontaktikaart; aktiivne rida surface, valitud aktsent */
+/* list under the field: page surface + hairline like the contact card; active row surface, selected accent */
 .pick-list {
   position: absolute; z-index: calc(var(--z-content) + 1); top: 100%; left: 0; right: 0; margin: 0; padding: var(--s-2) 0; list-style: none;
   background: var(--ground); border: var(--hair) solid var(--rule);
@@ -230,26 +220,26 @@ a { color: inherit; }
 .pick-list li.is-active { background: var(--surface); }
 .pick-list li[aria-selected="true"] { color: var(--accent); }
 .field select option { color: var(--ink); }
-.chev { position: absolute; right: 0; top: calc(50% + var(--s-2) / 2); translate: 0 -50%; width: var(--chev-w); height: var(--chev-h); fill: none; stroke: var(--ink); stroke-width: 1.5; pointer-events: none; }   /* välja keskel */
+.chev { position: absolute; right: 0; top: calc(50% + var(--s-2) / 2); translate: 0 -50%; width: var(--chev-w); height: var(--chev-h); fill: none; stroke: var(--ink); stroke-width: 1.5; pointer-events: none; }   /* centred in the field */
 .err { margin-top: var(--s-2); color: var(--ink); }
 .err a { color: inherit; }
-.trap { position: absolute; left: -100vw; width: var(--hair); height: var(--hair); overflow: hidden; }   /* honeypot: ekraanilt väljas, mitte display: none (osa roboteid jätab selle vahele) */
+.trap { position: absolute; left: -100vw; width: var(--hair); height: var(--hair); overflow: hidden; }   /* honeypot: off-screen, not display: none (some bots skip hidden fields) */
 .send .btn:disabled { cursor: default; }
-/* brauseri autofill-taust maha (vormi taust = ground) */
+/* remove the browser autofill background (form background = ground) */
 .field input:-webkit-autofill, .field input:-webkit-autofill:hover, .field input:-webkit-autofill:focus, .field textarea:-webkit-autofill {
   -webkit-text-fill-color: var(--ink); caret-color: var(--ink);
   -webkit-box-shadow: inset 0 0 0 1000px var(--ground); box-shadow: inset 0 0 0 1000px var(--ground);
-  transition: background-color 9999s ease-in-out 0s;   /* lint-ok: autofill-tausta ülemineku peatamine */
+  transition: background-color 9999s ease-in-out 0s;   /* lint-ok: stops the autofill background transition */
 }
 .send { display: flex; align-items: center; justify-content: space-between; gap: var(--gutter); margin-top: var(--title-lead); }
 .send .btn { flex: none; }
-.notice { margin: 0; flex: 1; text-align: right; }   /* teavitus, mitte nõusoleku linnuke: GDPR alus = inimese enda palve */
+.notice { margin: 0; flex: 1; text-align: right; }   /* notice, not a consent checkbox: the legal basis is the person's own request */
 .notice a { color: inherit; text-decoration-color: var(--accent); text-underline-offset: .25em; transition: color var(--dur-ui) var(--ease-ui), text-decoration-color var(--dur-ui) var(--ease-ui); }
-/* hover nagu footeri Privacy policy: joon tuhmub liikumiseta ära, kiri aktsent (kasutaja 2026-11-23) */
+/* hover like the footer Privacy policy: the line fades without motion, the text turns accent */
 @media (hover: hover) and (pointer: fine) { .notice a:hover { color: var(--accent); text-decoration-color: transparent; } }
 .thanks { max-width: var(--measure-lead); }
 
-/* ---------- väike või madal ekraan: ilma suurte vahedeta ---------- */
+/* ---------- small or short screen: no large gaps ---------- */
 @media (max-height: 820px) {
   .sheet { padding: var(--gap); }
   .scroll { margin-top: var(--gap); }
@@ -257,14 +247,14 @@ a { color: inherit; }
 }
 @media (max-width: 700px) {
   .sheet {
-    inset: 0; margin: 0; width: auto; height: auto; max-height: none; translate: none;   /* täisekraan: tõus paljastaks alt lehte */
+    inset: 0; margin: 0; width: auto; height: auto; max-height: none; translate: none;   /* full screen: a rise would reveal the page below */
     padding: 0 var(--edge) calc(var(--gap) + env(safe-area-inset-bottom));
   }
-  /* foto servast servani 16 : 10; lühemal ekraanil madalam, väga madalal kaob (vorm ei keri) */
-  .pic { display: block; flex: none; margin-inline: calc(-1 * var(--edge)); height: min(var(--enq-pic-w), 100svh - var(--enq-form) - var(--e, 0) * var(--enq-err)); max-height: var(--enq-pic-max); overflow: hidden; transition: height var(--dur-ui) var(--ease-ui); }   /* veateated võtavad ruumi fotolt */
+  /* photo edge to edge 16 : 10; lower on shorter screens, hidden on very short ones (the form never scrolls) */
+  .pic { display: block; flex: none; margin-inline: calc(-1 * var(--edge)); height: min(var(--enq-pic-w), 100svh - var(--enq-form) - var(--e, 0) * var(--enq-err)); max-height: var(--enq-pic-max); overflow: hidden; transition: height var(--dur-ui) var(--ease-ui); }   /* error messages take space from the photo */
   .pic img { width: 100%; height: 100%; object-fit: cover; object-position: 60% 62%; }
   .top { padding-top: var(--enq-gap); }
-  /* X samas kohas ja sama suure ringiga nagu lehe Menu; fotota sulab ring lehe tooni */
+  /* X in the same place and ring size as the page Menu; without a photo the ring blends into the page tone */
   .close {
     position: absolute; z-index: 1; margin: 0; border-radius: 50%; background: var(--ground);
     width: var(--menu-ring); height: var(--menu-ring); top: var(--bar-top); right: var(--bar-top);

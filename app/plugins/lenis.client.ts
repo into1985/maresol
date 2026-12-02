@@ -1,9 +1,4 @@
-/* Faas 5 K1 — silutud kerimine (referents abeautifulmess.co: Locomotive lerp .05).
-   Ainult hiireratas glide'ib (Lenis lerp .05, kordaja 1); puude, klahvid ja ankruhüpped jäävad natiivseks.
-   Kerimislukku omavad SiteHeader (menüü) ja EnquiryOverlay: <html> inline overflow: hidden → Lenis peatub,
-   vabastusel resize() + start(). Reageerib AINULT luku tegelikule muutusele (resize() nullib glide'i sihi).
-   Võrdlus: ?smooth=off, häälestus: ?lerp=.08. Reduced-motion: tavakerimine.
-   Lenise CSS-i ei impordita: selle .lenis-stopped { overflow: clip } tühistaks scrollbar-gutter'i. */
+/* Smooth scrolling (Lenis). Only the mouse wheel glides (lerp .05, multiplier 1); touch, keys and anchor jumps stay native. The scroll lock is owned by SiteHeader (menu) and EnquiryOverlay: inline overflow: hidden on <html> → Lenis stops, on release resize() + start(). Reacts ONLY to a real lock change (resize() resets the glide target). Compare: ?smooth=off, tune: ?lerp=.08. Reduced motion: native scrolling. Lenis CSS is not imported: its .lenis-stopped { overflow: clip } would cancel scrollbar-gutter. */
 import Lenis from 'lenis'
 
 export default defineNuxtPlugin(() => {
@@ -19,7 +14,7 @@ export default defineNuxtPlugin(() => {
   let observer: MutationObserver | null = null
   let locked = false
 
-  /* natiivne kerimine (klahv, klõps logol, ankur) ei tohi jääda käiva glide'i alla */
+  /* native scrolling (key, logo click, anchor) must not stay under a running glide */
   const settle = () => { if (lenis && lenis.isScrolling === 'smooth') (lenis as unknown as { reset(): void }).reset() }
   const onKey = (e: KeyboardEvent) => { if (scrollKeys.includes(e.key)) settle() }
   const syncLock = () => {
@@ -58,7 +53,7 @@ export default defineNuxtPlugin(() => {
 
   reduced.addEventListener('change', configure)
   configure()
-  /* alamlehe vahetusel (privacy-policy ↔ avaleht) uus lehe kõrgus */
+  /* on a route change (privacy-policy ↔ home) a new page height */
   useNuxtApp().hook('page:finish', () => { lenis?.resize() })
 
   return { provide: { lenis: lenisRef } }

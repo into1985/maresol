@@ -1,8 +1,8 @@
-/* Päringuvormi saatmine Resendi kaudu (2026-12-02).
-   From: Maresol Website <website@forms.maresol.eu> (domeen kinnitatud Resendis) · To: contact@maresol.eu
-   Reply-To: külastaja e-post (kui kontaktiks anti telefon, Reply-To puudub ja number on kirja sees).
-   Võti ainult keskkonnamuutujas RESEND_API_KEY (Vercel / kohalik .env), mitte koodis ega brauseris.
-   Valideerimine kordab vormi oma; peidetud lõksuväli „company" (honeypot) täidetuna = vaikne „õnnestus". */
+/* Enquiry form sending via Resend.
+   From: Maresol Website <website@forms.maresol.eu> (domain verified in Resend) · To: contact@maresol.eu
+   Reply-To: the visitor's email (when a phone number was given, there is no Reply-To and the number is in the body).
+   The key lives only in the RESEND_API_KEY environment variable (Vercel / local .env), never in code or the browser.
+   Validation mirrors the form; a filled hidden honeypot field “company” = a silent “success”. */
 const FROM = 'Maresol Website <website@forms.maresol.eu>'
 const TO = 'contact@maresol.eu'
 const SUBJECT = 'New enquiry from Maresol / Memoshome'
@@ -17,7 +17,7 @@ export default defineEventHandler(async (event) => {
   const body = await readBody<Record<string, unknown>>(event).catch(() => null)
   if (!body || typeof body !== 'object') throw createError({ statusCode: 400, statusMessage: 'Invalid request' })
 
-  if (clip(body.company, 200)) return { ok: true }   /* robot täitis peidetud välja */
+  if (clip(body.company, 200)) return { ok: true }   /* a bot filled the hidden field */
 
   const name = clip(body.name, 200)
   const contact = clip(body.contact, 200)

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-// MARESOL × Memoshome — avaleht. Sektsioonid lisatakse Faas 2-s ükshaaval (kinnitatud demo järel).
 import jsonld from '~/data/jsonld.json'
 
 const title = 'Homes in Alanya, Built and Managed by Memoshome | Maresol'
@@ -26,7 +25,7 @@ useSeoMeta({
   twitterImage: `${site}/maresol-Open-Graphic.jpg`
 })
 
-// canonical + og:url: live-domeen memos.maresol.eu (2026-12-02)
+// canonical + JSON-LD
 useHead({
   link: [{ rel: 'canonical', href: `${site}/` }],
   script: [{ type: 'application/ld+json', innerHTML: JSON.stringify(jsonld) }]
@@ -38,7 +37,7 @@ useHead({
   <main>
     <HeroSection />
     <WhySection />
-    <WhereMapSection />   <!-- vana kaart tagavaraks: WhereSection -->
+    <WhereMapSection />
     <CoastSection />
     <HomesSection />
     <MoreSection />

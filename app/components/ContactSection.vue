@@ -1,14 +1,7 @@
 <script setup lang="ts">
-/* Faas 2.8 „Start with a conversation" + footer. LUKUS E2 (kasutaja Photoshopi kavand, 2026-11-22;
-   asendas C „Kiri, inimene kõrval"). Copy Glenni minavormis.
-   Kolm veergu: pealkiri t-h2 + lause t-lead (1–5) | foto 3:4 (6–9) | allkiri (10–12): nimi t-h3, roll tihedalt all,
-   telefon + e-post, täidetud Enquire. Tekst ja allkiri foto suhtes vertikaalselt keskel.
-   NB: lause t-lead on katsetus — kasutaja võib tahta tagasi t-h3 (tuletada meelde).
-   Footer: SiteFooter.vue (© vasakul, Privacy policy → /privacy-policy paremal). Share puudub (see ei ole listing).
-   Foto images/glenn.webp (päikeseprillideta portree oleks parem, küsida Glennilt). */
+/* Start with a conversation. Three columns: heading t-h2 + line t-lead (1–5) | 3 : 4 photo (6–9) | signature (10–12): name t-h3, role, phone + email, filled Enquire. Text and signature vertically centred to the photo. Footer: SiteFooter.vue. */
 
-/* Faas 5 (2026-11-23): rida ühe sündmusena nagu Purchase — portree K2, pealkiri +.4 s, lause +.2 s, allkiri plokina +.2 s.
-   Footer paigal (lehe viimane rida, kõrgel ekraanil 85 % joont ei saavutaks). ≤ 900 px järjekord pealkiri + lause, foto, allkiri; igaüks oma triggeril. */
+/* Motion: the row opens as one event like Purchase — portrait, heading +.4 s, line +.2 s, signature as a block +.2 s. Footer static (last line of the page). ≤ 900 px heading + line, photo, signature, each on its own trigger. */
 const title = ref<HTMLElement>(), lead = ref<HTMLElement>(), photo = ref<HTMLElement>(), sign = ref<HTMLElement>()
 useReveal(() => {
   const pic = photoUnit(photo.value!)
@@ -45,9 +38,9 @@ useReveal(() => {
 <style scoped>
 figure { margin: 0; }
 p, h2 { margin-block: 0; }
-.title-lead { margin-top: var(--title-lead); }   /* base.css väärtus; kohalik p-nullimine kirjutas selle üle */
+.title-lead { margin-top: var(--title-lead); }   /* restores the base.css value; the local p reset overrode it */
 a { color: inherit; }
-.contact { background: var(--surface); }   /* jätkab Visit-foto all algavat riba; footer samal pinnal (kasutaja 2026-11-22) */
+.contact { background: var(--surface); }   /* continues the band that starts under the Visit photo; the footer sits on the same surface */
 .grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); column-gap: var(--gutter); }
 .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
@@ -56,7 +49,7 @@ a { color: inherit; }
 .text { grid-column: 1 / 6; align-self: center; }
 .portrait { grid-column: 6 / 10; }
 .sign { grid-column: 10 / 13; align-self: center; }
-.role { margin-top: var(--s-1); }   /* nimi ja roll üks plokk */
+.role { margin-top: var(--s-1); }
 .reach { display: flex; flex-direction: column; align-items: flex-start; }
 .sign .btn { margin-top: var(--head-gap); }
 
@@ -64,8 +57,8 @@ a { color: inherit; }
 @media (max-width: 900px) {
   .grid { grid-template-columns: minmax(0, 1fr); }
   .text, .portrait, .sign { grid-column: 1; }
-  .text > .note { margin-top: var(--title-gap); }   /* pealkiri → lead: ühine mobiilivahe */
-  /* telefonis foto pealkirja + lause ja maakleri nime vahel (kasutaja 2026-11-23) */
+  .text > .note { margin-top: var(--title-gap); }
+  /* phone: photo between the heading + line and the agent's name */
   .portrait { width: 60%; margin-top: var(--head-gap); }
   .sign { margin-top: var(--head-gap); }
 }

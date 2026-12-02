@@ -1,5 +1,4 @@
-/* MARESOL × Memoshome: baas, tüpograafiarollid ja sektsiooniraam. Ainult tokenid (tokens.css); toorväärtusi siin ei ole.
-   Komponent valib rolli klassi (.t-*) ja raami klassi, mitte ei sea ise font-size / padding / margin väärtusi. */
+/* MARESOL × Memoshome base: type roles and section frame. Tokens only (tokens.css), no raw values here. Components pick a role class (.t-*) and a frame class instead of setting font-size / padding / margin themselves. */
 
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -23,21 +22,19 @@ body {
 }
 
 :where(h1, h2, h3, p, figure, dl, dd, ul, ol, blockquote) { margin: 0; }
-:where(p) { text-wrap: pretty; }   /* lõigu viimane rida ei jää üheks sõnaks (kasutaja 2026-11-23, tüpograafia peenhäälestus) */
+:where(p) { text-wrap: pretty; }
 :where(ul, ol) { padding: 0; list-style: none; }
-:where(h1, h2, h3) { font-weight: inherit; text-wrap: balance; }   /* ühtlased read, üksik sõna ei jää teisele reale (kasutaja 2026-11-23) */
+:where(h1, h2, h3) { font-weight: inherit; text-wrap: balance; }
 :where(img) { display: block; max-width: 100%; }
 :where(button) { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; padding: 0; }
 :where(a) { color: inherit; }
 
-/* AI_KULDREEGLID §13: nupul, lingil ja [role=button]-il pole brauseri fookusvisuaali */
+/* buttons, links and [role=button]: no browser focus visuals */
 button:focus, a:focus, [role="button"]:focus { outline: none; box-shadow: none; }
 
-/* Brand-aware valik */
 ::selection { background: var(--accent); color: var(--on-accent); text-shadow: none; }
 ::-moz-selection { background: var(--accent); color: var(--on-accent); text-shadow: none; }
 
-/* Üks kerimisriba kõigile kerivatele kihtidele */
 * { scrollbar-width: thin; scrollbar-color: var(--soft) var(--surface); }
 @supports selector(::-webkit-scrollbar) {
   * { scrollbar-width: auto; scrollbar-color: auto; }
@@ -47,56 +44,48 @@ button:focus, a:focus, [role="button"]:focus { outline: none; box-shadow: none; 
   ::-webkit-scrollbar-thumb:hover { background-color: var(--accent); }
 }
 
-/* ---------- Rollid: font, kaal, suurus, reavahe, tähevahe koos ---------- */
+/* ---------- Roles: family, weight, size, line-height and tracking together ---------- */
 .t-display { font-family: var(--f-display); font-weight: var(--w-extralight); font-size: var(--t-display); line-height: var(--lh-display); letter-spacing: var(--ls-display); }
-.t-hero { font-size: var(--t-hero, var(--t-display)); }   /* hero H1: telefonis rida täitev suurus, mujal = t-display */
+.t-hero { font-size: var(--t-hero, var(--t-display)); }   /* hero H1: fills the line on phones, elsewhere = t-display */
 .t-h2      { font-family: var(--f-display); font-weight: var(--w-extralight); font-size: var(--t-h2);      line-height: var(--lh-tight);   letter-spacing: var(--ls-display); }
 .t-h3      { font-family: var(--f-display); font-weight: var(--w-extralight); font-size: var(--t-h3);      line-height: var(--lh-h3);      letter-spacing: var(--ls-display); }
-.t-price   { font-family: var(--f-display); font-weight: var(--w-extralight); font-size: var(--t-price);   line-height: var(--lh-h3);      letter-spacing: var(--ls-0); }
 .t-menu    { font-family: var(--f-display); font-weight: var(--w-extralight); font-size: var(--t-menu);    line-height: var(--lh-h3);      letter-spacing: var(--ls-display); }
 .t-lead    { font-family: var(--f-body);    font-weight: var(--w-light);      font-size: var(--t-lead);    line-height: var(--lh-lead);    letter-spacing: var(--ls-0); }
-.t-band    { font-family: var(--f-body);    font-weight: var(--w-light);      font-size: var(--t-band);    line-height: var(--lh-lead);    letter-spacing: var(--ls-0); }
 .t-body    { font-family: var(--f-body);    font-weight: var(--w-regular);    font-size: var(--t-body);    line-height: var(--lh-body);    letter-spacing: var(--ls-0); }
 .t-note    { font-family: var(--f-body);    font-weight: var(--w-regular);    font-size: var(--t-note);    line-height: var(--lh-note);    letter-spacing: var(--ls-0); }
 .t-label   { font-family: var(--f-label);   font-weight: var(--w-medium);     font-size: var(--t-label);   line-height: var(--lh-label);   letter-spacing: var(--ls-label); text-transform: uppercase; }
 .t-button  { font-family: var(--f-label);   font-weight: var(--w-medium);     font-size: var(--t-button);  line-height: var(--lh-one);     letter-spacing: var(--ls-label); text-transform: uppercase; }
-/* asukohakaardi sildid (Where is Alanya?) */
+/* location map labels */
 .t-map-main  { font-family: var(--f-display); font-weight: var(--w-extralight); font-size: var(--map-t-main);  line-height: var(--lh-one); letter-spacing: var(--ls-display); }
 .t-map-place { font-family: var(--f-display); font-weight: var(--w-extralight); font-size: var(--map-t-place); line-height: var(--lh-one); letter-spacing: var(--ls-0); }
 .t-map-air   { font-family: var(--f-body);    font-weight: var(--w-regular);    font-size: var(--map-t-air);   line-height: var(--lh-note); letter-spacing: var(--ls-0); }
-.t-map-air--lines { line-height: var(--lh-map); }   /* kaherealine lennujaama nimi (kaart v2) */
-.t-map-time  { font-family: var(--f-display); font-weight: var(--w-extralight); font-size: var(--map-t-air);   line-height: var(--lh-one); letter-spacing: var(--ls-0); }   /* sõiduaeg teekonna joonel (kaart v2) */
+.t-map-air--lines { line-height: var(--lh-map); }
+.t-map-time  { font-family: var(--f-display); font-weight: var(--w-extralight); font-size: var(--map-t-air);   line-height: var(--lh-one); letter-spacing: var(--ls-0); }
 .t-map-sea   { font-family: var(--f-display); font-weight: var(--w-extralight); font-size: var(--map-t-sea);   line-height: var(--lh-one); letter-spacing: var(--ls-label); }
 
 .is-soft { color: var(--soft); }
 .measure { max-width: var(--measure); }
 .measure-lead { max-width: var(--measure-lead); }
 
-/* ---------- Sektsiooniraam ---------- */
+/* ---------- Section frame ---------- */
 .sec { padding-block: var(--sec); padding-inline: var(--pad-x); }
-.sec--flush-top { padding-top: 0; }          /* sama tooniga järgmine sektsioon: ainult üks --sec */
-.sec--flush-top[id] { scroll-margin-top: var(--sec); }   /* ankruhüppel sama õhk üleval kui ülemise paddinguga sektsioonil (Local Partner) */
-.sec--flush-bottom { padding-bottom: 0; }
-.sec--surface { background: var(--surface); }
-.sec--accent { background: var(--accent); color: var(--on-accent); }
+.sec--flush-top { padding-top: 0; }          /* next section in the same tone: a single --sec */
+.sec--flush-top[id] { scroll-margin-top: var(--sec); }   /* anchor jump: same top space as a section with top padding */
 
 .grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); column-gap: var(--gutter); }
 @media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); row-gap: var(--gap); } .grid > * { grid-column: 1 / -1; } }
 
 .head-gap { margin-bottom: var(--head-gap); }
-.head-gap-top { margin-top: var(--head-gap); }
 .title-lead { margin-top: var(--title-lead); }
-.rule-top { border-top: var(--hair) solid var(--rule); }
 
-/* ---------- Fotoraam ---------- */
+/* ---------- Photo frame ---------- */
 .photo { overflow: clip; background: var(--surface); }
 .photo > img, .photo > picture > img { width: 100%; height: 100%; object-fit: cover; }
 .r-landscape { aspect-ratio: var(--r-landscape); }
-.r-wide { aspect-ratio: var(--r-wide); }
 .r-portrait { aspect-ratio: var(--r-portrait); }
 .r-tall { aspect-ratio: var(--r-tall); }
 
-/* ---------- Nupp: ainult geomeetria. Pind ja hover otsustatakse CTA demos (Faas 2). ---------- */
+/* ---------- Button: geometry only ---------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center;
   min-height: var(--btn-h); padding-inline: var(--btn-px);
@@ -105,8 +94,7 @@ button:focus, a:focus, [role="button"]:focus { outline: none; box-shadow: none; 
   transition: color var(--dur-ui) var(--ease-ui), background-color var(--dur-ui) var(--ease-ui), border-color var(--dur-ui) var(--ease-ui);
 }
 .btn--solid { background: var(--ink); border-color: var(--ink); color: var(--ground); position: relative; isolation: isolate; }
-/* hover (kasutaja 2026-11-23): aktsentpind pühib vasakult paremale sisse; hover out tint taastub samuti vasakult paremale
-   (kihi transform-origin vahetub: sisse vasakult, välja paremale). Kiht katab ka piirjoone. */
+/* hover: the accent layer wipes in from the left and out to the right (transform-origin swaps); it covers the border too */
 .btn--solid::before {
   content: ''; position: absolute; inset: calc(-1 * var(--hair)); z-index: -1; background: var(--accent);
   transform: scaleX(0); transform-origin: right; transition: transform var(--dur-line) var(--ease-ui);
@@ -114,14 +102,13 @@ button:focus, a:focus, [role="button"]:focus { outline: none; box-shadow: none; 
 @media (hover: hover) and (pointer: fine) {
   .btn--solid:hover::before { transform: scaleX(1); transform-origin: left; }
 }
-.btn--line { color: var(--ink); }   /* peenjoonega kontuur, tint (referents: Send request; kasutaja: tumedam toon) */
-/* hover (kasutaja 2026-11-23, hero + menüü Enquire): piirjoon ja kiri sujuvalt aktsendiks, silt nihkub veidi vasakule
-   ja sildi lõpust libiseb nähtavale nool; nupu mõõdud ei muutu (nool absoluutne). */
+.btn--line { color: var(--ink); }
+/* hover: border and label turn accent, the label shifts left and an arrow slides in from its end; size stays (the arrow is absolute) */
 .btn--arrow { transition-duration: var(--dur-line); }
-.btn--arrow .btn-t { position: relative; display: inline-block; transition: translate var(--dur-line) var(--ease-ui); will-change: translate; }   /* püsiv kiht: kiri ei renderdu hoveri lõpus uuesti teise silumisega (värv „vajus" ink'i poole) */
+.btn--arrow .btn-t { position: relative; display: inline-block; transition: translate var(--dur-line) var(--ease-ui); will-change: translate; }   /* persistent layer: the label is not re-rasterized at the end of the hover (the colour used to shift) */
 .btn--arrow .btn-a {
   position: absolute; left: calc(100% + var(--btn-arrow-gap)); top: 50%; opacity: 0; translate: calc(-1 * var(--btn-arrow-gap)) -50%;
-  font-family: var(--f-body); font-weight: var(--w-regular); font-size: var(--t-body); line-height: 1; letter-spacing: var(--ls-0);   /* sama nool kui tekstilinkidel (t-body) */
+  font-family: var(--f-body); font-weight: var(--w-regular); font-size: var(--t-body); line-height: 1; letter-spacing: var(--ls-0);
   transition: opacity var(--dur-line) var(--ease-ui), translate var(--dur-line) var(--ease-ui);
 }
 @media (hover: hover) and (pointer: fine) {
@@ -130,9 +117,7 @@ button:focus, a:focus, [role="button"]:focus { outline: none; box-shadow: none; 
   .btn--arrow:hover .btn-a { opacity: 1; translate: 0 -50%; }
 }
 
-/* ---------- Tekstilink (kontaktid, Send an enquiry, kodulingid): peenike aktsentjoon; hoveril joon kaob vasakult
-   paremale ja kiri muutub aktsendiks, hover out joon joonistub vasakult paremale tagasi (kasutaja 2026-11-23).
-   Joon on sisemise spani pseudo-element, et asukoht sõltuks kirjast, mitte lingi kasti kõrgusest. ---------- */
+/* ---------- Text link: thin accent line that hides left to right on hover and redraws left to right after. The line is a pseudo-element of the inner span, so it follows the text, not the link box. ---------- */
 .u-link { text-decoration: none; transition: color var(--dur-line) var(--ease-ui); }
 .u-link > span { position: relative; }
 .u-link > span::after {
@@ -143,13 +128,12 @@ button:focus, a:focus, [role="button"]:focus { outline: none; box-shadow: none; 
   .u-link:hover { color: var(--accent); }
   .u-link:hover > span::after { transform: scaleX(0); transform-origin: right; }
 }
-/* ikooniga tekstilink (Message on WhatsApp): joon ainult sildi all, ikoon teksti värvis kõrval, hover sama mis .u-link */
+/* text link with an icon (Message on WhatsApp): line only under the label, icon in the text colour, hover as .u-link */
 .u-link--icon { display: inline-flex; align-items: center; gap: var(--s-2); }
 .wa-icon { flex: none; width: var(--icon-inline); height: var(--icon-inline); }
 
-/* ---------- Navbari sildi rull (RollText.vue): tähed maskis üles, samad tähed alt asemele; hover vanemalt,
-   aktiivsel ([aria-current]) mitte. ---------- */
-.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* lint-ok: standardne ekraanilugeja-peitmine */
+/* ---------- Navbar label roll (RollText.vue): letters roll up in a mask and the same letters rise from below; hover comes from the parent, not on [aria-current] ---------- */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* lint-ok: standard screen-reader-only pattern */
 .roll { display: inline-block; }
 .roll-v { display: inline-flex; overflow: clip; padding-block: var(--roll-gap); margin-block: calc(-1 * var(--roll-gap)); }
 .roll-c { position: relative; display: inline-block; white-space: pre; transition: translate var(--dur-line) var(--ease-ui); transition-delay: calc(var(--i) * var(--roll-step)); }

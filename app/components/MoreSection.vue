@@ -1,13 +1,8 @@
 <script setup lang="ts">
-/* Faas 2.7 „More homes on Maresol", D „Aktsendiriba" (kasutaja 2026-11-22, kinnitatud enne live'i 2026-11-23).
-   Sisulaiune --accent riba: ainult loosung t-display + kontuurnupp heledas toonis, vaevu nähtav logomärk paremal all
-   (serv lõikab). Kõrgus sisust, sees üleval/all --sec; ≤ 900 px servast servani. Väike nupusilt aktsendil ~3,6 : 1
-   (kasutaja valik). Ground-toonis sektsioon: sec--flush-top (Homes annab --sec), Buying samuti sec--flush-top.
-   Testvariandid (0, A, B, C) ja lüliti eemaldatud enne live'i (2026-11-23). */
+/* More homes on Maresol: content-width --accent band with the line t-display + outline button in the light tone, a barely visible logo mark bottom right (the edge crops it). Height from content, --sec inside; ≤ 900 px edge to edge. Small button label on accent ~3.6 : 1. Ground-tone section: sec--flush-top (Homes gives the --sec), Buying is sec--flush-top too. */
 const url = 'https://maresol.eu/properties'
 
-/* Faas 5 (2026-11-23, muudetud samal päeval kasutaja loal): riba ja märk paigal — värvipind pole foto, maskiga avang
-   kuulub ainult fotodele. Liigub ainult sisu: loosung, nupp +0,2 s (sama tekstiavang kui mujal lehel). */
+/* Motion: band and mark stay put (a colour field is not a photo, the mask reveal belongs to photos). Only the content moves: line, button +0.2 s (the page's text reveal). */
 const title = ref<HTMLElement>(), btn = ref<HTMLElement>()
 useReveal(() => [textUnit([title.value!, btn.value!])])
 </script>
@@ -30,10 +25,10 @@ h2 { margin-block: 0; }
 .d { position: relative; overflow: clip; display: flex; align-items: center; justify-content: center; background: var(--accent); color: var(--on-accent); padding: var(--sec) var(--gutter); }
 .d-mark { position: absolute; right: 0; bottom: 0; height: var(--mark-h); width: auto; aspect-ratio: 382 / 222; translate: var(--mark-shift) var(--mark-shift); color: var(--mark-on-accent); }
 .d-text { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; }
-.d-text .btn { margin-top: calc(2 * var(--title-lead)); }   /* sama vahe kui hero lõik → Enquire (kasutaja 2026-11-22) */
-.d .btn--line { color: var(--on-accent); }   /* hover: base.css .btn--arrow liikumine; värv jääb (scoped reegel on tugevam kui .btn--arrow:hover) */
+.d-text .btn { margin-top: calc(2 * var(--title-lead)); }   /* same gap as hero lead → Enquire */
+.d .btn--line { color: var(--on-accent); }   /* hover: base.css .btn--arrow motion; the colour stays (this scoped rule beats .btn--arrow:hover) */
 
 @media (max-width: 900px) {
-  .d { margin-inline: calc(-1 * var(--pad-x)); padding-inline: var(--pad-x); }   /* servast servani */
+  .d { margin-inline: calc(-1 * var(--pad-x)); padding-inline: var(--pad-x); }
 }
 </style>

@@ -1,9 +1,5 @@
 <script setup lang="ts">
-/* Faas 2.5b „Half now, half over five years" (kliendi soov 2026-12-01, demo payment-example C „Rahavoog", klient kinnitas 2026-12-02).
-   Buying sektsiooni jätk: üks arvutusnäide (Valentino VIP, korter B31). Pealkiri + lead + nupp vasakul (1–5), lai foto 16 : 10
-   paremal (7–12; mobiilis 4 : 3), all viis sammu üle kogu laiuse (peenjoon üleval, viimasel ink), märkus all. ≤ 900 px üksteise all.
-   Arvud Glennilt; kinnitamata: nimi „Valentino VIP", „selected new developments", üüritulu enne kulusid.
-   Faas 5: rida (foto + pealkirjaplokk) nagu Purchase'is, sammud vasakult paremale, märkus oma triggeril. */
+/* Half now, half over five years: one worked example (Valentino VIP, apartment B31) continuing Buying. Heading + lead + button on the left (1–5), wide 16 : 10 photo on the right (7–12; 4 : 3 on mobile), five steps across the full width below (hairline on top, ink on the last), the note at the end. ≤ 900 px stacked. Motion: the row (photo + heading block) as in Purchase, steps left to right, the note on its own trigger. */
 const lead = 'On selected new Memoshome developments, you can pay half when you buy and the rest in instalments. At Valentino VIP, that means five years, interest-free.'
 const steps = [
   { k: 'Purchase price', v: '€330,000', d: 'Apartment B31 at Valentino VIP' },
@@ -50,11 +46,11 @@ useReveal(() => {
 figure { margin: 0; }
 p, ol { margin: 0; }
 ol { padding: 0; list-style: none; }
-.title-lead { margin-top: var(--title-lead); }   /* base.css väärtus; kohalik p-nullimine kirjutas selle üle */
+.title-lead { margin-top: var(--title-lead); }   /* restores the base.css value; the local p reset overrode it */
 .grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); column-gap: var(--gutter); }
 .head { grid-column: 1 / 6; align-self: end; display: flex; flex-direction: column; align-items: flex-start; }
 .cta { margin-top: var(--head-gap); }
-.pay-photo { grid-column: 7 / 13; aspect-ratio: var(--r-screen); }   /* desktop 16 : 10, mobiil 4 : 3 (kasutaja 2026-12-02) */
+.pay-photo { grid-column: 7 / 13; aspect-ratio: var(--r-screen); }   /* 16 : 10 on desktop, 4 : 3 on mobile */
 .pay-photo img { display: block; }
 .flow { grid-column: 1 / 13; margin-top: var(--head-gap); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: var(--gutter); }
 .step { padding-top: var(--gap); border-top: var(--hair) solid var(--rule); }
@@ -63,9 +59,9 @@ ol { padding: 0; list-style: none; }
 .fine { grid-column: 1 / 13; margin-top: var(--head-gap); max-width: var(--measure); }
 
 @media (max-width: 900px) {
-  .grid { grid-template-columns: minmax(0, 1fr); row-gap: 0; }   /* base.css .grid row-gap liitus margin'iga */
+  .grid { grid-template-columns: minmax(0, 1fr); row-gap: 0; }   /* base.css .grid row-gap would add to the margins */
   .head, .pay-photo, .flow, .fine { grid-column: 1; }
-  .head > .t-lead { margin-top: var(--title-gap); }   /* pealkiri → lead: ühine mobiilivahe */
+  .head > .t-lead { margin-top: var(--title-gap); }
   .pay-photo { margin-top: var(--head-gap); aspect-ratio: 4 / 3; }
   .flow { grid-template-columns: minmax(0, 1fr); row-gap: var(--gap); }
 }

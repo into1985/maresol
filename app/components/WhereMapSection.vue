@@ -1,11 +1,5 @@
 <script setup lang="ts">
-/* „Where is Alanya?" kaart v2 (kasutaja 2026-11-25, demo /_demo/where-map). Vana kaart WhereSection.vue on tagavaraks:
-   tagasi saab, kui pages/index.vue-s panna <WhereMapSection /> asemele <WhereSection />.
-   Menüülink „Alanya" viitab siia (id="alanya"). Kaart: OSM natural=coastline (Overpass), Web Mercator; andmed
-   app/data/alanya-map.json (sama mis vanal). OSM-i viidet ei lisata (kasutaja otsus). Kaart on illustratiivne:
-   Oba on rannajoont mööda Alanyast eemale nihutatud, et suured mummud ei kattuks.
-   Meri = rannikuäärsed rõhtjooned (canvas), mitte pind. Mõõtkava proovitud ja eemaldatud (parem nurk läks kirjuks).
-   Värvid ja suurused --map-* / --map2-* tokenitest (tokens.css), sildid rollidega .t-map-* (base.css). */
+/* “Where is Alanya?” map. The menu link “Alanya” targets this section (id="alanya"). Map: OSM natural=coastline (Overpass), Web Mercator; data in app/data/alanya-map.json. The map is illustrative: Oba is moved along the coast away from Alanya so the large dots don't overlap. Sea = horizontal lines along the coast (canvas), not a fill. Colours and sizes from the --map-* / --map2-* tokens (tokens.css), labels use the .t-map-* roles (base.css). */
 import map from '~/data/alanya-map.json'
 
 const [, , W, H] = map.viewBox.split(' ').map(Number) as [number, number, number, number]
@@ -13,24 +7,23 @@ const pct = (x: number, y: number) => ({ left: `${(x / W) * 100}%`, top: `${(y /
 const P = map.points as Record<string, { x: number, y: number }>
 const pt = (k: string) => P[k]!
 
-/* sildi asend mummu suhtes */
+/* label position relative to the dot */
 const towns = [
   { key: 'Antalya', at: 'up-left' },
   { key: 'Alanya', at: 'up-far', main: true },
   { key: 'Oba', at: 'right' },
-  { key: 'Gazipaşa', at: 'left', m: 'sea' },   /* vasakul merel, rannajoonest lahti (kasutaja 2026-11-25): paremal jäi kaardi serva */
+  { key: 'Gazipaşa', at: 'left', m: 'sea' },   /* left, over the sea and clear of the coast (on the right it hit the map edge) */
 ]
-/* lennujaama silt rõnga kohal, juhtjooneta (kasutaja 2026-11-25) */
-const unit = ref(W / 1300)   /* viewBox-ühikut ühe px kohta, täpsustub measure()-is */
+/* airport label above the ring, no leader line */
+const unit = ref(W / 1300)   /* viewBox units per px, refined in measure() */
 
-/* Oba: päriselt ~3 km Alanyast, suured mummud kattuksid. Nihutatakse rannajoont mööda itta, kuni ümbriste vahe on OBA_GAP px
-   (kaart on illustratiivne, kasutaja 2026-11-25); kaugus rannajoonest jääb samaks kui päris Obal. */
+/* Oba is really ~3 km from Alanya and the large dots would overlap. It is moved east along the coast until the halos are OBA_GAP px apart (the map is illustrative); its distance from the coastline stays as real. */
 const OBA_GAP = 10
 const coastPts = map.coast.split('M').filter(Boolean).map(p => p.replace(/Z/g, '').trim().split(/[L ]+/).map(Number)).flatMap(n => Array.from({ length: n.length / 2 }, (_, i) => ({ x: n[2 * i]!, y: n[2 * i + 1]! })))
 const dist = (a: { x: number, y: number }, b: { x: number, y: number }) => Math.hypot(a.x - b.x, a.y - b.y)
 const obaI = coastPts.reduce((best, p, i) => (dist(p, pt('Oba')) < dist(coastPts[best]!, pt('Oba')) ? i : best), 0)
 const east = coastPts[obaI + 1]!.x > coastPts[obaI - 1]!.x ? 1 : -1
-const obaMin = ref(52)   /* px, täpsustub measure()-is */
+const obaMin = ref(52)   /* px, refined in measure() */
 const oba = computed(() => {
   const need = obaMin.value * unit.value, A = pt('Alanya'), O = pt('Oba'), c0 = coastPts[obaI]!
   const off = { x: O.x - c0.x, y: O.y - c0.y }
@@ -45,7 +38,7 @@ const oba = computed(() => {
   }
   return O
 })
-/* Gazipaşa lennujaama rõngas: väikesel kaardil nihkub juhtjoont mööda üles, et ei kattuks Gazipaşa ümbrisega */
+/* Gazipaşa airport ring: on a small map it moves up along the leader so it doesn't overlap the Gazipaşa halo */
 const ringMin = ref(22)
 const gzp = computed(() => {
   const G = pt('Gazipaşa'), R = pt('GZP'), need = ringMin.value * unit.value, dx = R.x - G.x
@@ -53,12 +46,12 @@ const gzp = computed(() => {
 })
 const pos = (k: string) => (k === 'Oba' ? oba.value : k === 'GZP' ? gzp.value : pt(k))
 const airports = [{ key: 'AYT', label: 'Antalya Airport' }, { key: 'GZP', label: 'Gazipaşa–Alanya\nAirport' }]
-/* Antalya lennujaama rõnga kaugus Antalya täpist px: silt ei lähe kitsal kaardil Antalya mummu ega nime peale */
+/* Antalya airport ring distance from the Antalya dot in px: on a narrow map the label stays clear of the Antalya dot and name */
 const aytGap = computed(() => `${(pt('AYT').x - pt('Antalya').x) / unit.value}px`)
-/* Gazipaşa lennujaam: sildi vasak serv ei lähe kitsal kaardil üle rannajoone */
+/* Gazipaşa airport: on a narrow map the label's left edge doesn't cross the coastline */
 const gzpGap = computed(() => `${11 + 0.0214 * (W / unit.value)}px`)
 
-/* rannajoone katkestus: maski ring iga märgi ümber, raadius px → viewBox-ühikud kaardi tegelikust laiusest */
+/* coastline gap: a mask circle around each marker, radius px → viewBox units from the map's real width */
 const fig = ref<HTMLElement | null>(null)
 const knock = ref<{ k: string, x: number, y: number, r: number }[]>([])
 function measure() {
@@ -72,8 +65,7 @@ function measure() {
     const p = pos(m.dataset.pt!); return { k: m.dataset.pt!, x: p.x, y: p.y, r: (m.offsetWidth / 2 + gap) * k }
   })
 }
-/* Teekonnad lennujaam ↔ Alanya (kasutaja 2026-11-25): kaarjas punktiir, nool mõlemas otsas, sõiduaeg keskel.
-   px-koordinaadid siltide tegelikust asukohast, sest otsad toetuvad tekstile; ≤ 700 px lennujaamu ja teekonda pole. */
+/* Routes airport ↔ Alanya: an arched dotted line, an arrow at both ends, the drive time in the middle. px coordinates from the labels' real positions because the ends rest on text; ≤ 700 px no airports and no routes. */
 const ROUTE = { gap: 18, tip: 4, head: 8, half: 3.2, text: 10 }
 type Pt = { x: number, y: number }
 const ROUTES = [{ k: 'AYT', time: '~ 2 h' }, { k: 'GZP', time: '30–45 min' }]
@@ -82,21 +74,21 @@ const routes = ref<Record<string, Route>>({})
 function drawRoute() {
   const el = fig.value; if (!el) return
   const box = el.getBoundingClientRect()
-  /* asukoht ilma avangu nihketa (transform) */
+  /* position without the reveal offset (transform) */
   const rect = (sel: string) => { const e = el.querySelector<HTMLElement>(sel)!, r = e.getBoundingClientRect(), m = new DOMMatrix(getComputedStyle(e).transform); return { l: r.left - box.left - m.m41, t: r.top - box.top - m.m42, w: r.width, h: r.height } }
   const A = rect('[data-lbl="Alanya"]'), ayt = rect('[data-lbl="AYT"]'), gzp = rect('[data-lbl="GZP"]')
   if (!ayt.w) { routes.value = {}; return }
   const mid = (r: typeof A) => ({ x: r.l + r.w / 2, y: r.t + r.h / 2 })
-  /* Antalya lennujaama sildi kõrvalt Alanya nime kohale keskele */
+  /* from beside the Antalya airport label to above the centre of the Alanya name */
   const a0 = { x: ayt.l + ayt.w + ROUTE.gap, y: mid(ayt).y }, a3 = { x: mid(A).x, y: A.t - ROUTE.tip }, ad = a3.x - a0.x
-  /* Alanya nime paremast küljest Gazipaşa lennujaama sildi kohale */
+  /* from the right side of the Alanya name to above the Gazipaşa airport label */
   const g0 = { x: A.l + A.w + ROUTE.gap * .7, y: mid(A).y }, g3 = { x: mid(gzp).x, y: gzp.t - ROUTE.tip }, gx = g3.x - g0.x, gy = g3.y - g0.y
   routes.value = {
     AYT: curve([a0, { x: a0.x + ad * .32, y: a0.y - ad * .1 }, { x: a0.x + ad * .72, y: a0.y - ad * .04 }, a3], rect('[data-time="AYT"]')),
     GZP: curve([g0, { x: g0.x + gx * .55, y: g0.y - gy * .05 }, { x: g0.x + gx * .94, y: g0.y + gy * .45 }, g3], rect('[data-time="GZP"]'), true),
   }
 }
-/* back: joonistub lõpust alguse poole (maski tee tagurpidi; negatiivset dashoffset'i vanem Safari ei toeta) */
+/* back: draws from the end towards the start (reversed mask path; older Safari doesn't support a negative dashoffset) */
 function curve(P: Pt[], tx: { w: number, h: number }, back = false): Route {
   const at = (t: number): Pt => { const u = 1 - t, f = (k: 'x' | 'y') => u * u * u * P[0]![k] + 3 * u * u * t * P[1]![k] + 3 * u * t * t * P[2]![k] + t * t * t * P[3]![k]; return { x: f('x'), y: f('y') } }
   const N = 240, pts = Array.from({ length: N + 1 }, (_, i) => at(i / N))
@@ -104,7 +96,7 @@ function curve(P: Pt[], tx: { w: number, h: number }, back = false): Route {
   const L = len[N]!, m = len.findIndex(v => v >= L / 2), mid = pts[m]!
   const free = (p: Pt) => Math.abs(p.x - mid.x) > tx.w / 2 + ROUTE.text || Math.abs(p.y - mid.y) > tx.h / 2 + ROUTE.text * .6
   const d = (list: Pt[]) => list.length < 2 ? '' : 'M' + list.map(p => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('L')
-  /* joon lõpeb noolepea taga */
+  /* the line ends behind the arrowhead */
   const body = pts.map((p, i) => ({ p, i })).filter(q => len[q.i]! > ROUTE.head && len[q.i]! < L - ROUTE.head)
   const left = body.filter(q => q.i < m && free(q.p)).map(q => q.p), right = body.filter(q => q.i > m && free(q.p)).map(q => q.p)
   const head = (tip: Pt, from: Pt) => {
@@ -114,9 +106,7 @@ function curve(P: Pt[], tx: { w: number, h: number }, back = false): Route {
   const full = d(back ? [...pts].reverse() : pts)
   return { lines: [d(left.reverse()), d(right)], heads: [head(P[0]!, pts[len.findIndex(v => v >= ROUTE.head)]!), head(P[3]!, pts[len.findIndex(v => v >= L - ROUTE.head)]!)], text: mid, full }
 }
-/* Vesi (kasutaja 2026-11-25): gradiendi asemel horisontaalsed heledad jooned, tihedamad ranniku ääres ja kaovad merele.
-   Canvas, sest joonevahe ja -paksus on px-des igal kaardi laiusel ning läbipaistvus muutub piki joont.
-   Läbipaistvus = kaugus rannikust; läänerannikul kitsam riba (HATCH.west). Sildid jäävad joontest vabaks. */
+/* Water: light horizontal lines instead of a gradient, denser along the coast and fading out to sea. Canvas, because line spacing and width are in px at every map width and the opacity varies along each line. Opacity = distance from the coast; a narrower band on the west coast (HATCH.west). Labels stay clear of the lines. */
 const HATCH = { gap: 3.75, width: .8, peak: .27, reach: .165, west: .4, clear: 16 }
 const sea = ref<HTMLCanvasElement | null>(null)
 function drawSea() {
@@ -126,15 +116,15 @@ function drawSea() {
   const c = cv.getContext('2d')!, k = w / W
   c.setTransform(dpr, 0, 0, dpr, 0, 0)
   c.strokeStyle = getComputedStyle(cv).color; c.lineWidth = HATCH.width
-  /* ainult merel: raam miinus maa */
+  /* sea only: frame minus land */
   const clip = new Path2D()
   clip.addPath(new Path2D(`M0 0H${W}V${H}H0Z ${map.land}`), new DOMMatrix().scale(k, h / H))
   c.save(); c.clip(clip, 'evenodd')
 
-  /* kauguse võrk rannajooneni (px), vahepealne bilineaarselt */
+  /* distance grid to the coastline (px), bilinear in between */
   const cell = 16, gw = Math.ceil(w / cell) + 2, gh = Math.ceil(h / cell) + 2, grid = new Float32Array(gw * gh)
   const ax = pt('Antalya').x * k
-  const rough = coastPts.filter((_, i) => i % 3 === 0)   /* kauguse jaoks piisab igast kolmandast punktist */
+  const rough = coastPts.filter((_, i) => i % 3 === 0)   /* every third point is enough for the distance */
   const seg = rough.slice(1).map((b, i) => { const a = rough[i]!; return [a.x * k, a.y * k, (b.x - a.x) * k, (b.y - a.y) * k, (a.x + b.x) / 2 * k < ax ? 1 / HATCH.west : 1] as const }).filter(q => Math.hypot(q[2], q[3]) < 160)
   for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
     const x = i * cell, y = j * cell; let m = 1e9
@@ -149,20 +139,20 @@ function drawSea() {
     const gx = Math.max(0, Math.min(gw - 2, x / cell)), gy = Math.max(0, Math.min(gh - 2, y / cell)), i = gx | 0, j = gy | 0, u = gx - i, v = gy - j, o = j * gw + i
     return (grid[o]! * (1 - u) + grid[o + 1]! * u) * (1 - v) + (grid[o + gw]! * (1 - u) + grid[o + gw + 1]! * u) * v
   }
-  /* sildid merel: joon tuhmub sildi ümber ära */
+  /* labels on the sea: the lines fade around them */
   const box = el.getBoundingClientRect()
   const free = [...el.querySelectorAll<HTMLElement>('[data-lbl="Gazipaşa"], .lbl--sea')].filter(e => e.offsetWidth).map(e => { const r = e.getBoundingClientRect(); return [r.left - box.left, r.top - box.top, r.right - box.left, r.bottom - box.top] as const })
   const open = (x: number, y: number) => free.reduce((m, [l, t, r, b]) => {
     const ex = Math.max(l - x, 0, x - r), ey = Math.max(t - y, 0, y - b); if (ex > 40 || ey > 40) return m; const d = Math.sqrt(ex * ex + ey * ey); return Math.min(m, Math.max(0, Math.min(1, (d - 2) / HATCH.clear)))
   }, 1)
-  /* läänerannik vaibub lõuna poole (näidisel sama): kaardi vasak kolmandik, 30–70 % kõrgusest */
+  /* the west coast fades southwards: left third of the map, 30–70 % of the height */
   const clamp = (v: number) => Math.max(0, Math.min(1, v))
-  /* paremal all jooned vaiksemad: 72 → 92 % kõrgusest kuni 30 % tugevuseni (kasutaja 2026-11-25) */
+  /* quieter lines bottom right: from 72 to 92 % of the height down to 30 % strength */
   const calm = (x: number, y: number) => (1 - clamp((y / h - .3) / .4) * clamp((.45 - x / w) / .2)) * (1 - .7 * clamp((y / h - .72) / .2) * clamp((x / w - .45) / .1))
   let n = 7
-  const rnd = () => { n = (n * 16807) % 2147483647; return n / 2147483647 }   /* sama muster igal joonistamisel */
+  const rnd = () => { n = (n * 16807) % 2147483647; return n / 2147483647 }   /* the same pattern on every draw */
   const reach = Math.max(44, w * HATCH.reach), step = 8
-  const inks = Array.from({ length: 48 }, () => new Path2D())   /* sama läbipaistvusega jupid ühe joonistusega */
+  const inks = Array.from({ length: 48 }, () => new Path2D())   /* pieces with the same opacity in one stroke */
   for (let y = HATCH.gap / 2; y < h; y += HATCH.gap) {
     const base = y + (rnd() - .5) * .9, phase = rnd() * 6.3, wave = .25 + rnd() * .45, len = 90 + rnd() * 120
     let x = -rnd() * 120
@@ -172,7 +162,7 @@ function drawSea() {
         const q = Math.min(p + step, x + run), mx = (p + q) / 2
         const t = far(mx, base) / (reach * edge)
         if (t >= 1) continue
-        const ends = Math.min(1, (mx - x) / 14, (x + run - mx) / 14)   /* joone otsad peenenevad */
+        const ends = Math.min(1, (mx - x) / 14, (x + run - mx) / 14)   /* line ends taper */
         const a = HATCH.peak * hand * Math.pow(1 - t, 1.35) * ends * open(mx, base) * calm(mx, base)
         if (a < .012) continue
         const ink = inks[Math.min(47, Math.round(a / HATCH.peak * 47))]!
@@ -187,17 +177,14 @@ function drawSea() {
 
 let ro: ResizeObserver | undefined
 let raf = 0
-let near = false, io: IntersectionObserver | undefined   /* jooned joonistatakse alles siis, kui kaart on kuni poole ekraani kaugusel: hero avangut ei segata */
+let near = false, io: IntersectionObserver | undefined   /* lines are drawn only once the map is within half a screen: the hero intro isn't disturbed */
 const layout = () => { measure(); cancelAnimationFrame(raf); raf = requestAnimationFrame(() => nextTick(() => { drawRoute(); if (near) drawSea() })) }
 onMounted(() => { layout(); ro = new ResizeObserver(layout); ro.observe(fig.value!); io = new IntersectionObserver(([e]) => { if (!e!.isIntersecting) return; io!.disconnect(); near = true; layout() }, { rootMargin: '50%' }); io.observe(fig.value!); document.fonts.ready.then(layout) })
 onBeforeUnmount(() => { ro?.disconnect(); io?.disconnect(); cancelAnimationFrame(raf) })
 
-/* Faas 5 (MOTION.md, demo kinnitatud 2026-11-24): meri, rannajoon ja merenimi paigal; avanevad kohad kahe sündmusena —
-   Antalya + lennujaam · Alanya, Oba, Gazipaşa + lennujaam. Täpp ja rannajoone katkestus (maski ring) tuhmuvad koos,
-   nimi tuhmub ja tõuseb; lennujaamad samamoodi.
-   Tõus on transform, sest siltide asend on translate'is. */
+/* Motion: sea, coastline and sea name stay put; the places reveal in two events — Antalya + airport · Alanya, Oba, Gazipaşa + airport. Dot and coastline gap (mask ring) fade together, the name fades and rises; the airports the same way. The rise is a transform because the label positions use translate. */
 const title = ref<HTMLElement | null>(null)
-/* Teekondade joonistumine (kasutaja kinnitas 2026-11-25, MOTION.md): punktiir avaneb maski tagant lennujaamast Alanya poole; algusnool kohe, sõiduaeg joone keskel, lõpunool joone lõpus */
+/* Route drawing: the dotted line reveals from behind a mask from the airport towards Alanya; the start arrow at once, the drive time at the middle of the line, the end arrow at the end */
 const DRAW = { AYT: { dur: 1600, delay: 0 }, GZP: { dur: 1000, delay: 800 }, head: 400, time: .4, tip: .75, ease: 'cubic-bezier(.45,0,.35,1)' }
 const drawing = ref(false)
 type Part = { els: Element[], delay: number, kind: 'fade' | 'rise' | 'line', dur?: number }
@@ -232,7 +219,7 @@ useReveal(() => {
   const place = (k: string, delay: number): Part[] => [{ els: marks(k), delay, kind: 'fade' }, { els: q(`[data-lbl="${k}"]`), delay, kind: 'rise' }]
   const airport = (k: string, delay: number): Part[] => [{ els: marks(k), delay, kind: 'fade' }, { els: q(`[data-lbl="${k}"]`), delay, kind: 'rise' }]
   const draw = (k: 'AYT' | 'GZP'): Part[] => {
-    const D = DRAW[k], first = k === 'AYT' ? 0 : 1   /* algusnool = lennujaama ots */
+    const D = DRAW[k], first = k === 'AYT' ? 0 : 1   /* start arrow = the airport end */
     return [
       { els: q(`[data-draw="${k}"]`), delay: D.delay, kind: 'line', dur: D.dur },
       { els: q(`[data-head="${k}-${first}"]`), delay: D.delay, kind: 'fade', dur: DRAW.head },
@@ -241,7 +228,7 @@ useReveal(() => {
     ]
   }
   const lbl = (k: string) => q(`[data-lbl="${k}"]`)[0] as HTMLElement
-  /* Alanya sündmus käivitub, kui täpp on käivitusjoonel; üksuse element on selle kõrgeim silt, et laadimisel juba ekraanil olev silt ei jääks peitu */
+  /* the Alanya event triggers when the dot reaches the trigger line; the unit element is its highest label, so a label already on screen at load never stays hidden */
   const top = lbl('Alanya')
   const gap = q('[data-pt="Alanya"]')[0]!.getBoundingClientRect().top - top.getBoundingClientRect().top
   return [
@@ -296,14 +283,14 @@ useReveal(() => {
 
 <style scoped>
 figure { margin: 0; }
-/* sama telg mis „Why Memoshome" pealkirjal: 5. veerg + --gutter (kasutaja 2026-11-24) */
+/* same axis as the “Why Memoshome” heading: column 5 + --gutter */
 .where-title { margin-left: calc((100% + var(--gutter)) * 4 / var(--cols) + var(--gutter)); }
 .map { position: relative; margin-top: var(--head-gap); }
 .map-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .map-sea { position: absolute; inset: 0; width: 100%; height: 100%; display: block; color: var(--ink); pointer-events: none; }
 .coast { fill: none; stroke: var(--map-coast); stroke-width: var(--hair); vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 
-/* täpid ja rõngad keskpunktiga koordinaadil */
+/* dots and rings centred on the coordinate */
 .dot, .ring { position: absolute; translate: -50% -50%; border-radius: 50%; }
 .dot { width: var(--map2-dot); height: var(--map2-dot); background: var(--accent); box-shadow: 0 0 0 var(--map2-halo) var(--map-halo-color); }
 .dot--main { width: var(--map2-dot-main); height: var(--map2-dot-main); box-shadow: 0 0 0 var(--map2-rim) var(--ground), 0 0 0 var(--map2-halo-main) var(--map-halo-color); }
@@ -311,7 +298,7 @@ figure { margin: 0; }
 
 .lbl { position: absolute; white-space: nowrap; color: var(--ink); }
 .lbl--up-far { translate: -50% calc(-100% - var(--map2-r-main) - var(--s-2)); }
-.lbl--right { translate: calc(var(--map2-r) + var(--s-2)) calc(-50% - var(--map2-oba-up)); }   /* kitsamal kaardil veidi kõrgemal: ruum Gazipaşa lennujaama sildile */
+.lbl--right { translate: calc(var(--map2-r) + var(--s-2)) calc(-50% - var(--map2-oba-up)); }   /* a bit higher on narrower maps: room for the Gazipaşa airport label */
 .lbl--up-left { translate: calc(-100% - var(--map2-r) - var(--s-1)) calc(-50% - var(--map2-r) - var(--s-2) - var(--s-0)); }
 .lbl--AYT { translate: max(-50%, calc(var(--map2-r) + var(--s-0) - var(--map-air-gap))) calc(-100% - var(--map-ring) / 2 - var(--s-1)); }
 .lbl--GZP { translate: max(-50%, calc(-1 * var(--map-air-gap))) calc(-100% - var(--map-ring) / 2 - var(--s-1)); }
@@ -319,7 +306,7 @@ figure { margin: 0; }
 .lbl--air { color: var(--map-leader); white-space: pre; text-align: center; }
 .lbl--sea { translate: -50% calc(-50% + var(--map2-sea-drop)); color: var(--map-sea-label); }
 
-/* teekond: kaardi px-koordinaadid, võib ulatuda kaardi ülaservast välja */
+/* route: map px coordinates, may reach above the map's top edge */
 .route { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .route-l { fill: none; stroke: var(--ink); stroke-width: var(--hair); stroke-dasharray: var(--map2-dash); }
 .route-h { fill: var(--ink); }
@@ -331,10 +318,10 @@ figure { margin: 0; }
   .where-title { margin-left: 0; }
 }
 
-/* telefon: lennujaamu kaardil pole (kasutaja 2026-11-24); nimed ja sõiduajad on kohe järgmises sektsioonis (CoastSection) */
+/* phone: no airports on the map; their names and drive times are in the next section (CoastSection) */
 @media (max-width: 700px) {
   .lbl--air, .ring, .route, .route-t { display: none; }
-  .lbl--up-left { translate: -50% calc(-100% - var(--map2-r) - var(--s-2)); }   /* vasakul läheks ekraani serva */
-  .lbl-m--sea { translate: calc(-100% - var(--map2-r) - var(--s-1)) var(--s-1); }   /* paremale ei mahu: alla vasakule merre, rannajoonest lahti */
+  .lbl--up-left { translate: -50% calc(-100% - var(--map2-r) - var(--s-2)); }   /* on the left it would hit the screen edge */
+  .lbl-m--sea { translate: calc(-100% - var(--map2-r) - var(--s-1)) var(--s-1); }   /* no room on the right: below left over the sea, clear of the coastline */
 }
 </style>

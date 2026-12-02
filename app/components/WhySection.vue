@@ -1,11 +1,5 @@
 <script setup lang="ts">
-/* 2. Why Memoshome (copy uuendatud 2026-11-24) —uus paigutus kasutaja Photoshopi kavandi järgi (2026-11-22), asendas demo G „Pealkiri üle".
-   Suur püstfoto 3 : 4 veergudes 1–4; pealkiri + tekst veergudes 5–10 (vasak serv = Coasti / Homesi püstjoone
-   järgne telg: 5. veerg + --gutter); väike ruutfoto 1 : 1 veergudes 11–12.
-   Pealkiri + tekst üks plokk (vahe --head-gap), teksti ja väikese foto alaserv = suure foto alaserv. Suur foto hoiab
-   3 : 4 kaadrit (align-self: end); kui tekst on fotost kõrgem, ulatub tekst foto ülaservast kõrgemale (kasutaja 2026-11-30,
-   demo why-width B: kliendi pikem copy, tekstiplokk 5–10, enne 5–9 ja foto venis rea kõrguseni).
-   Mõlemad fotod ajutised; kasutaja vahetab väikese foto teemaga sobiva vastu (nt ehitusplats). */
+/* Why Memoshome. A large 3 : 4 portrait photo in columns 1–4; heading + text in 5–10 (left edge = the axis after the Coast / Homes vertical rule: column 5 + --gutter); a small 1 : 1 photo in 11–12. Heading + text are one block; the bottoms of the text and the small photo = the large photo's bottom. The large photo keeps its 3 : 4 crop (align-self: end); when the text is taller, it reaches above the photo's top. */
 const lead = 'A home abroad should come with local support you can count on, from the day you buy to the years that follow.'
 const body = [
   'Buying property in another country is about more than finding the right home. It is about knowing that someone is there to look after it, both before you move in – and long after.',
@@ -14,8 +8,7 @@ const body = [
   "Maresol brings this experience closer to you, providing an international point of contact and a trusted connection to Memoshome's local team."
 ]
 
-/* Faas 5 (MOTION.md, kinnitatud demo B 2026-11-23): suur foto · pealkiri + tekst · väike foto oma triggeril;
-   väike foto liigub kerimisel kiiremini (ankur = ruudustik, keskel nihe 0 → alaservad ühel joonel). */
+/* Motion: large photo · heading + text · small photo, each on its own trigger; the small photo moves faster on scroll (anchor = the grid, offset 0 at the centre → the bottoms line up). */
 const grid = ref<HTMLElement | null>(null)
 const big = ref<HTMLElement | null>(null)
 const small = ref<HTMLElement | null>(null)
@@ -52,33 +45,31 @@ useDrift(() => (small.value && grid.value ? { el: small.value, anchor: grid.valu
 <style scoped>
 figure { margin: 0; }
 p { margin-block: 0; }
-.title-lead { margin-top: var(--title-lead); }   /* base.css väärtus; kohalik p-nullimine kirjutas selle üle */
+.title-lead { margin-top: var(--title-lead); }   /* restores the base.css value; the local p reset overrode it */
 .why-grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); column-gap: var(--gutter); }
 
-.why-photo { grid-column: 1 / 5; grid-row: 1; align-self: end; position: relative; }   /* kõrgus = 3 : 4 vahekast, ei veni */
+.why-photo { grid-column: 1 / 5; grid-row: 1; align-self: end; position: relative; }   /* height = the 3 : 4 ratio box, doesn't stretch */
 .why-ratio { display: block; }
 .why-photo img { position: absolute; inset: 0; }
 
-/* pealkiri + tekst üks plokk, joondatud foto alaserva; vaba ruum jääb pealkirja kohale (kasutaja 2026-11-22).
-   Vahe pealkiri → oma lõik = --title-lead nagu Homes'is (kasutaja 2026-11-24; enne --head-gap) */
+/* heading + text as one block aligned to the photo bottom; the free space stays above the heading. Heading → its paragraph = --title-lead as in Homes */
 .why-main { grid-column: 5 / 11; grid-row: 1; padding-left: var(--gutter); display: flex; flex-direction: column; justify-content: flex-end; gap: var(--title-lead); }
 
 .why-small { grid-column: 11 / 13; grid-row: 1; align-self: end; aspect-ratio: 1; }
-/* kerimisnihe (useDrift, 2D translate murdosa-pikslites): oma kiht, muidu joonistati foto igal kaadril ümber ja
-   vana asukoha servadesse jäid rõhtsad jutid (kasutaja 2026-11-23). Sama tingimus mis useDrift-il. */
+/* scroll drift (useDrift, fractional-pixel 2D translate): its own layer, otherwise the photo repainted every frame and left horizontal streaks at its old position. Same condition as useDrift. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .why-small { will-change: translate; }
 }
 
-/* Telefon ja kitsas tahvel: pealkiri, foto ja tekst üksteise all; dekoratiivne väike foto on peidus. */
+/* Phone and narrow tablet: heading, photo and text stacked; the small decorative photo is hidden. */
 @media (max-width: 900px) {
   .why-grid { grid-template-columns: minmax(0, 1fr); }
-  .why-photo { margin-top: var(--title-gap); }   /* pealkiri → foto: ühine mobiilivahe */
+  .why-photo { margin-top: var(--title-gap); }
   .why-text { margin-top: var(--head-gap); }
   .why-photo, .why-main { grid-column: 1; grid-row: auto; }
   .why-main { display: contents; }
   .why-main h2 { order: -1; }
-  /* suur foto täislaiuses 4 : 3: hero jääb mobiili püstkaadriks, järgmine sektsioon on kompaktsem */
+  /* large photo full width at 4 : 3: the hero stays the mobile portrait, the next section is more compact */
   .why-ratio { aspect-ratio: 4 / 3; }
   .why-small { display: none; }
 }

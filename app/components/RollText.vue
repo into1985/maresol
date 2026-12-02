@@ -1,9 +1,5 @@
 <script setup lang="ts">
-/* Navbari sildi hover „Rull" (kasutaja 2026-11-23, referents justienlescouhier.be „scroll"): tähed libisevad maskis
-   üles ja samad tähed tõusevad alt, tähe kaupa väikese nihkega. Hover käivitub vanemalt (link / nupp), reeglid base.css .roll.
-   Ligipääsetav nimi = peidetud terve tekst, tähed aria-hidden.
-   Kerning: inline-block tähed kaotavad fondi kerningu (Local Partner oli 1,7 px laiem). Fontide laadimise järel mõõdetakse
-   peidetud terviktekstist iga tähe tegelik samm (Range) ja erinevus antakse tähele margin-right'ina em-ides. */
+/* Navbar label hover roll: letters slide up in a mask while the same letters rise from below, slightly staggered. Hover is triggered by the parent (link / button), rules in base.css .roll. Accessible name = hidden full text, letters are aria-hidden. Kerning: inline-block letters lose the font's kerning (Local Partner was 1.7 px wider). After fonts load, each letter's real advance is measured from the hidden full text (Range) and the difference is applied as margin-right in em. */
 const props = defineProps<{ text: string }>()
 const chars = computed(() => [...props.text].map(c => (c === ' ' ? ' ' : c)))
 const root = ref<HTMLElement | null>(null)
@@ -19,7 +15,7 @@ const kern = () => {
   for (let i = 0; i <= props.text.length; i++) {
     r.setStart(node, Math.min(i, props.text.length - 1)); r.setEnd(node, Math.min(i + 1, props.text.length))
     const b = r.getBoundingClientRect()
-    if (!b.width && !b.height) return   /* peidetud (display: none): mõõdetakse, kui nähtavale tuleb */
+    if (!b.width && !b.height) return   /* hidden (display: none): measured when it becomes visible */
     xs.push(i < props.text.length ? b.left : b.right)
   }
   cs.value.forEach((el, i) => {
@@ -33,7 +29,7 @@ let ro: ResizeObserver | null = null
 onMounted(() => {
   document.fonts.ready.then(() => {
     kern()
-    ro = new ResizeObserver(kern)   /* peidetud nupp (Menu) või kitsas vaade: mõõda uuesti, kui mõõdud muutuvad; tulemus sama, seega silmust pole */
+    ro = new ResizeObserver(kern)   /* hidden button (Menu) or a narrow view: measure again when the size changes; the result is the same, so there is no loop */
     if (root.value) ro.observe(root.value)
   })
 })

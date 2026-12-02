@@ -15,7 +15,7 @@ import re, sys, pathlib
 
 sys.stdout.reconfigure(encoding="utf-8")
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-BASE_FILES = {"base.css"}                          # siin tohib rolle määrata
+BASE_FILES = {"base.css"}                          # roles may be set here
 
 SPACING = r"(padding|margin)(-(top|right|bottom|left|inline|block)(-(start|end))?)?|gap|row-gap|column-gap|top|right|bottom|left|inset(-(inline|block)(-(start|end))?)?|width|height|(min|max)-(width|height)|flex-basis|aspect-ratio|border(-(top|right|bottom|left))?-width|outline-width|grid-template-(columns|rows)|translate"
 SPACING_RE = re.compile(rf"^({SPACING})$")
@@ -67,9 +67,9 @@ def css_chunks(path: pathlib.Path):
     if path.suffix == ".css":
         yield raw, 0, raw
         return
-    for m in re.finditer(r"<style[^>]*>(.*?)</style>", raw, flags=re.S | re.I):   # html ja .vue
+    for m in re.finditer(r"<style[^>]*>(.*?)</style>", raw, flags=re.S | re.I):   # html and .vue
         yield m.group(1), raw[: m.start(1)].count("\n"), raw
-    for m in re.finditer(r'(?<![:\w-])style="([^"]*)"', raw, flags=re.I):   # staatiline style="", mitte :style
+    for m in re.finditer(r'(?<![:\w-])style="([^"]*)"', raw, flags=re.I):   # static style="", not :style
         yield "{" + m.group(1) + "}", raw[: m.start(1)].count("\n"), raw
 
 
@@ -131,7 +131,7 @@ def lint_file(path: pathlib.Path):
         for m in MEDIA_RE.finditer(clean):
             at = clean.rfind("@", 0, m.start())
             if at >= 0 and clean.startswith("@container", at):
-                continue   # konteinerpäring = veeru laius, mitte ekraani murdepunkt (Homes 2026-11-22)
+                continue   # container query = column width, not a viewport breakpoint
             kind, dim, num, unit = m.groups()
             n = float(num)
             ok = unit == "px" and ((dim == "width" and n in ALLOWED_W) or (dim == "height" and n in ALLOWED_H))

@@ -1,27 +1,21 @@
-/* Faas 5 lehe motion-sõnavara (MOTION.md). Referents abeautifulmess.co, kinnitatud väärtused (Why demo, B, 2026-11-23).
-   K2 foto: mask figure'il alt üles + foto settib raamis. Tekst: üksus (pealkiri + lähiplokk), opacity + väike tõus.
-   K3 drift: kõrvalfoto liigub kerimisel kiiremini, sektsiooni keskel nihe 0 (ainult hiir > 900 px + Lenis).
+/* Page motion vocabulary. K2 photo: a mask on the figure, bottom to top, while the photo settles in its frame. Text: a unit (heading + nearby block), opacity + a small rise. K3 drift: a side photo moves faster on scroll, offset 0 at the section centre (mouse > 900 px + Lenis only).
 
-   Käivitus: üksuse ülaserv 85 % vh (fotod ekraani alaserv), üks kord. Kerimissündmusel (Lenis kirjutab natiivse scroll'i) kontrollitakse ootel
-   üksusi: ekraanil → mängib, üle hüpatud (alaserv ekraani kohal, nt menüühüpe) → kohe lõppolekusse.
-   Laadimisel juba nähtav üksus jääb lõppolekusse (ankur / keskelt laadimine: sisu ei vilgu ega jää peitu).
-   Reduced-motion: midagi ei peideta. Lõpus inline-stiilid maha (lõppolek = staatiline leht). */
+   Trigger: the unit's top at 85 % vh (photos at the screen bottom), once. On scroll (Lenis writes native scroll) pending units are checked: on screen → plays, jumped past (bottom above the screen, e.g. a menu jump) → final state at once. A unit already visible at load stays in its final state (anchor / mid-page load: nothing flashes or stays hidden). Reduced motion: nothing is hidden. Inline styles are removed at the end (final state = the static page). */
 
 export const MOTION = {
   trigger: .85,
-  photoTrigger: 1,   /* fotod alustavad ekraani alaservas: kõvera aeglane algus kulub sisenemisele (referentsis käivitus enne ekraani + .4 s), kasutaja 2026-11-23 */
+  photoTrigger: 1,   /* photos start at the screen bottom: the curve's slow start is spent on entering */
   photo: { mask: 1600, zoom: 2400, from: 1.15, lead: 250, ease: 'cubic-bezier(.76,0,.24,1)' },
   text: { dur: 1600, rise: 10, step: 200, ease: 'cubic-bezier(.25,1,.5,1)' },
   drift: .1,
-  group: 120,   /* rühma samm (Homes kaardid, kasutaja 2026-11-23) */
-  intro: { title: 400, cap: 2500 },   /* hero avang: pealkiri +.4 s; valmisoleku lagi */
+  group: 120,   /* group step (Homes cards) */
+  intro: { title: 400, cap: 2500 },   /* hero intro: heading +.4 s; readiness cap */
 }
 
-/* Hero vilkumise kaitse: head'i inline-skript enne CSS-i; 4 s varulahendus → data-mo-late = staatiline */
+/* Hero flash guard: an inline head script before CSS; 4 s fallback → data-mo-late = static */
 export const INTRO_GUARD = "(function(){var h=document.documentElement;if(location.hash||matchMedia('(prefers-reduced-motion: reduce)').matches)return;h.classList.add('mo-intro');setTimeout(function(){if(h.classList.contains('mo-intro')){h.classList.remove('mo-intro');h.setAttribute('data-mo-late','')}},4000)})()"
 
-/* Hero: ajapõhine avang laadimisel — foto (mask + suum), siis pealkiri ja lead. get() annab foto ja tekstielemendid järjekorras.
-   Kerimisnihet pole (kuni 2026-11-24 viis fotot sügavuse järgi; nüüd üks foto, millele ulatub pealkiri). */
+/* Hero: time-based intro on load — photo (mask + zoom), then the heading and the lead. get() returns the photo and the text elements in order. No scroll offset. */
 export function useHeroMotion(get: () => { fig: HTMLElement; text: HTMLElement[] } | null) {
   const P = MOTION.photo, T = MOTION.text, I = MOTION.intro
   let parts: { fig: HTMLElement; text: HTMLElement[] } | null = null
@@ -47,11 +41,11 @@ export function useHeroMotion(get: () => { fig: HTMLElement; text: HTMLElement[]
 
   onMounted(async () => {
     parts = get()
-    if (!parts || !root().classList.contains('mo-intro')) return   /* ankur, reduced, hilinenud → staatiline */
+    if (!parts || !root().classList.contains('mo-intro')) return   /* anchor, reduced, late → static */
     const ready = Promise.all([document.fonts.ready, (parts.fig.querySelector('img') as HTMLImageElement).decode().catch(() => {})])
     await Promise.race([ready, new Promise(r => setTimeout(r, I.cap))])
     if (!root().classList.contains('mo-intro')) return
-    /* inline-algolek enne klassi eemaldamist (vilkumata); taastatud kerimisasend hero all → avangut pole */
+    /* inline start state before the class is removed (no flash); a restored scroll position below the hero → no intro */
     const past = parts.fig.closest('section')!.getBoundingClientRect().bottom <= 0
     if (!past) play()
     root().classList.remove('mo-intro')
@@ -63,13 +57,13 @@ export function useHeroMotion(get: () => { fig: HTMLElement; text: HTMLElement[]
   })
 }
 
-export type Unit = { el: HTMLElement; at?: number; hide(): void; play(delay?: number): void; finish(): void }   /* at = käivituspiir (osa vh), vaikimisi MOTION.trigger */
+export type Unit = { el: HTMLElement; at?: number; hide(): void; play(delay?: number): void; finish(): void }   /* at = trigger line (fraction of vh), default MOTION.trigger */
 
 const anims = new WeakMap<HTMLElement, Animation[]>()
 const track = (el: HTMLElement, a: Animation[]) => anims.set(el, a)
 const stop = (el: HTMLElement) => { anims.get(el)?.forEach(a => a.cancel()); anims.delete(el) }
 
-/* K2: raam (overflow clip) + sees liikuv element; vaikimisi img, More-ribal logomärgi svg */
+/* K2: a frame (overflow clip) + a moving inner element; img by default, the logo mark svg on the More band */
 export function photoUnit(fig: HTMLElement, inner?: HTMLElement | SVGElement): Unit {
   const img = (inner ?? fig.querySelector('img')) as HTMLElement
   const P = MOTION.photo
@@ -93,7 +87,7 @@ export function photoUnit(fig: HTMLElement, inner?: HTMLElement | SVGElement): U
   }
 }
 
-/* Tekst: elemendid järjest (samm vaikimisi .2 s; 0 = plokk tervikuna), trigger = esimene element */
+/* Text: elements in sequence (default step .2 s; 0 = one block), trigger = the first element */
 export function textUnit(els: HTMLElement[], step: number = MOTION.text.step): Unit {
   const T = MOTION.text
   const finish = () => els.forEach(el => { stop(el); el.style.removeProperty('opacity'); el.style.removeProperty('translate') })
@@ -111,7 +105,7 @@ export function textUnit(els: HTMLElement[], step: number = MOTION.text.step): U
   }
 }
 
-/* Rühm: mitu üksust ühe käivitusega (trigger vaikimisi esimene), järjest sammuga (Homes: kaardid vasakult paremale .12 s) */
+/* Group: several units on one trigger (the first by default), stepped (Homes: cards left to right .12 s) */
 export function groupUnit(units: Unit[], step: number = MOTION.group, trigger?: HTMLElement): Unit {
   return {
     el: trigger ?? units[0]!.el,
@@ -122,7 +116,7 @@ export function groupUnit(units: Unit[], step: number = MOTION.group, trigger?: 
   }
 }
 
-/* Üksused ühe sektsiooni kohta. build() kutsutakse onMounted'is (DOM olemas). */
+/* Units per section. build() runs in onMounted (DOM ready). */
 export function useReveal(build: () => Unit[]) {
   let pending: Unit[] = []
   let all: Unit[] = []
@@ -132,7 +126,7 @@ export function useReveal(build: () => Unit[]) {
     pending = pending.filter(u => {
       const r = u.el.getBoundingClientRect()
       if (r.top >= innerHeight * (u.at ?? MOTION.trigger)) return true
-      if (r.bottom < 0) u.finish()   /* üle hüpatud */
+      if (r.bottom < 0) u.finish()
       else u.play()
       return false
     })
@@ -142,15 +136,13 @@ export function useReveal(build: () => Unit[]) {
   let alive = true
   onMounted(async () => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    /* asukoht loetakse alles valmis paigutusest: onMounted'i hetkel võib CSS (dev) ja fondid olla rakendamata
-       (Why foto mõõdeti 635 px, tegelik 1048 px → arvati nähtavaks ja jäi staatiliseks) */
+    /* position read from the finished layout: at onMounted CSS (dev) and fonts may not be applied yet (the Why photo measured 635 px instead of 1048 px → treated as visible and stayed static) */
     if (document.readyState !== 'complete') await new Promise(r => addEventListener('load', r, { once: true }))
     await document.fonts.ready
     await new Promise(r => { requestAnimationFrame(r); setTimeout(r, 100) })
     if (!alive) return
     all = build()
-    /* juba ekraanil näha (ankur, keskelt laadimine, varakult keritud, kõrge ekraan) → jääb staatiliseks;
-       nähtavat sisu ei peideta, ka mitte ekraani alumises 15 %-s (Coast: otseankrul lennujaamad seal) */
+    /* already on screen (anchor, mid-page load, early scroll, tall screen) → stays static; visible content is never hidden, not even in the bottom 15 % of the screen (Coast: airports there on a direct anchor) */
     pending = all.filter(u => u.el.getBoundingClientRect().top >= innerHeight)
     pending.forEach(u => u.hide())
     if (pending.length) addEventListener('scroll', onScroll, { passive: true })
@@ -158,7 +150,7 @@ export function useReveal(build: () => Unit[]) {
   onBeforeUnmount(() => { alive = false; removeEventListener('scroll', onScroll); cancelAnimationFrame(raf); all.forEach(u => u.finish()) })
 }
 
-/* K3: el liigub (ankru keskpunkt − ekraani kese) × k. Ankur = paigal püsiv ümbris (mitte el ise). */
+/* K3: el moves (anchor centre − screen centre) × k. Anchor = a static wrapper (not el itself). */
 export function useDrift(get: () => { el: HTMLElement; anchor: HTMLElement } | null, k = MOTION.drift) {
   const nuxt = useNuxtApp() as unknown as { $lenis?: Ref<unknown> }
   let mq: MediaQueryList | null = null

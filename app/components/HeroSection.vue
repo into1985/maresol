@@ -1,12 +1,9 @@
 <script setup lang="ts">
-/* 1. Hero ühe pildiga (kliendi soov, demo A kinnitatud 2026-11-24; asendas viie foto „Ümbruse"):
-   - foto 4. veerust sektsiooni parema servani, kõrgus foto suhtest 16 : 10 (püstekraanil 3 : 4, oma kaader);
-   - ainult pealkiri ulatub taevasse (tint taevas ≥ 5 : 1, scrim'i pole), lõik + Enquire taustal, nupu alaserv = foto alaserv;
-   - ≤ 900 px üksteise all: pealkiri kolmel kindlal real (--t-hero täidab rea), lõik, Enquire, foto sisulaiuses. */
-/* kliendi tekst kahel real: esimene lause omaette, ülejäänu uuelt realt (2026-11-30) */
+/* Hero with one photo: photo from column 4 to the section's right edge, height from a 16 : 10 ratio (3 : 4 own crop on portrait screens). Only the heading reaches into the sky (ink on sky ≥ 5 : 1, no scrim); lead + Enquire on the background, button bottom = photo bottom. ≤ 900 px stacked: heading on three fixed lines (--t-hero fills the line), lead, Enquire, photo at content width. */
+/* client copy on two lines: the first sentence alone, the rest on a new line */
 const lead = ['Own a home in Alanya on your terms.', 'Through Memoshome, we make buying property in Turkey simpler, with flexible ownership options, local expertise and support from choosing your home to making the most of it.']
 
-/* Faas 5 (MOTION.md): avang laadimisel — fotomask, pealkiri +.4 s, lead + Enquire +.2 s. Vilkumise kaitse head'i skriptiga. */
+/* Motion: intro on load — photo mask, heading +.4 s, lead + Enquire +.2 s. Flash guard via a head script. */
 useHead({ script: [{ tagPosition: 'head', innerHTML: INTRO_GUARD }] })
 const photo = ref<HTMLElement | null>(null)
 const h1 = ref<HTMLElement | null>(null)
@@ -33,11 +30,10 @@ useHeroMotion(() => (photo.value && h1.value && leadEl.value ? { fig: photo.valu
 </template>
 
 <style>
-/* Avangu algolek enne JS-i (html.mo-intro head'i skriptist; MOTION.photo / MOTION.text väärtused). Eraldi globaalne plokk:
-   scoped :global(html.mo-intro) .x neelab järgneva osa ja reegel rakenduks kogu <html>-ile (scale muutis lehe paigutust). */
+/* Intro start state before JS (html.mo-intro from the head script; values = MOTION.photo / MOTION.text). A separate global block: scoped :global(html.mo-intro) .x swallows the rest of the selector, and the rule would hit <html> itself (the scale moved the page layout). */
 html.mo-intro .hero .hero-photo { clip-path: inset(100% 0 0 0); }
 html.mo-intro .hero .hero-photo img { transform: scale(1.15); }
-html.mo-intro .hero .hero-title, html.mo-intro .hero .hero-lead { opacity: 0; translate: 0 10px; }   /* lint-ok: = MOTION.text.rise (JS-i algolek, sama väärtus) */
+html.mo-intro .hero .hero-title, html.mo-intro .hero .hero-lead { opacity: 0; translate: 0 10px; }   /* lint-ok: = MOTION.text.rise (JS start state, same value) */
 </style>
 
 <style scoped>
@@ -56,7 +52,7 @@ figure, p { margin: 0; }
 .hero-photo { position: absolute; top: var(--frame-y); bottom: var(--bar-gap); left: calc(var(--hero-px) + var(--hero-photo-l)); right: var(--pad-x-hero); }
 .hero-photo picture { position: absolute; inset: 0; }
 .hero-photo img { object-position: 60% 50%; }
-/* suur püstekraan (tahvel püsti > 900 px): püstkaader oma suhtes */
+/* large portrait screen (tablet > 900 px): portrait crop at its own ratio */
 @media (orientation: portrait) {
   .hero-frame { min-height: calc(var(--frame-y) + var(--hero-photo-w) * 4 / 3 + var(--bar-gap)); }
 }

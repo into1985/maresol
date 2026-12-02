@@ -1,10 +1,7 @@
 <script setup lang="ts">
-/* Faas 2.5 „The purchase, handled locally" (demo E „Kolm veergu, suurem foto", kasutaja kavandi järgi 2026-11-21).
-   Pealkiri vasakul (veerud 1–4), püstfoto 3 : 4 keskel (5–8), mõlemad lõigud paremal (9–12, lead, vahe --title-lead);
-   kolm plokki vertikaalselt keskel. Madalal ekraanil foto kõrgus ≤ ekraan − 2 × --gap (kärbitakse).
-   ≤ 900 px üksteise all. More on ground-sektsioon (aktsendiriba sees), seega sec--flush-top: üks --sec vahel. Foto ajutine. */
+/* The purchase, handled locally. Heading on the left (columns 1–4), 3 : 4 portrait photo in the middle (5–8), both paragraphs on the right (9–12, lead, gap --title-lead); the three blocks vertically centred. On short screens the photo height ≤ viewport − 2 × --gap (cropped). ≤ 900 px stacked. More is a ground section (inside the accent band), so sec--flush-top: one --sec in between. */
 
-/* Faas 5 (2026-11-23): rida avaneb ühe sündmusena — foto (K2), pealkiri +.4 s, lõigud +.2 s; ≤ 900 px igaüks oma triggeril */
+/* Motion: the row opens as one event — photo, heading +.4 s, paragraphs +.2 s; ≤ 900 px each on its own trigger */
 const title = ref<HTMLElement>(), photo = ref<HTMLElement>(), lead = ref<HTMLElement>(), body = ref<HTMLElement>()
 useReveal(() => {
   const pic = photoUnit(photo.value!)
@@ -29,7 +26,7 @@ useReveal(() => {
 <style scoped>
 figure { margin: 0; }
 p { margin-block: 0; }
-.title-lead { margin-top: var(--title-lead); }   /* base.css väärtus; kohalik p-nullimine kirjutas selle üle */
+.title-lead { margin-top: var(--title-lead); }   /* restores the base.css value; the local p reset overrode it */
 .grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); column-gap: var(--gutter); align-items: center; }
 .title { grid-column: 1 / 5; }
 .photo { grid-column: 5 / 9; max-height: calc(100svh - 2 * var(--gap)); }
@@ -37,9 +34,9 @@ p { margin-block: 0; }
 .text { grid-column: 9 / 13; }
 
 @media (max-width: 900px) {
-  .grid { grid-template-columns: minmax(0, 1fr); row-gap: 0; }   /* base.css .grid row-gap liitus margin'iga (32 px) */
+  .grid { grid-template-columns: minmax(0, 1fr); row-gap: 0; }   /* base.css .grid row-gap would add to the margins (32 px) */
   .title, .photo, .text { grid-column: 1; }
-  /* mobiilis pealkiri → lõigud → foto (kasutaja 2026-11-23): pealkiri ja lead koos, foto sulgeb sektsiooni nagu Ownershipi read */
+  /* mobile order heading → paragraphs → photo: heading and lead together, the photo closes the section */
   .text { margin-top: var(--title-gap); }
   .photo { order: 1; margin-top: var(--head-gap); max-height: none; }
 }

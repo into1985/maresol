@@ -20,7 +20,7 @@ def wheel_to_end(pg, w, h):
         try: pg.mouse.wheel(0, 150)
         except Exception: pg.evaluate('scrollBy(0, 150)')
         time.sleep(.1)
-    if pg.evaluate('scrollY') < total - 5: pg.evaluate('scrollTo(0, 1e6)')   # varu (WebKit mobiili emulatsioon rattata)
+    if pg.evaluate('scrollY') < total - 5: pg.evaluate('scrollTo(0, 1e6)')   # margin (WebKit mobile emulation has no wheel)
     time.sleep(3)
 with sync_playwright() as p:
     for eng in sys.argv[1:] or ('chromium', 'webkit', 'firefox'):
@@ -31,7 +31,7 @@ with sync_playwright() as p:
             c, pg, e = ctx(b, eng, w, h, reduced_motion='reduce'); pg.goto(U, wait_until='networkidle'); time.sleep(1)
             red_res = len(pg.evaluate(RES)); pg.evaluate('scrollTo(0, 1e6)'); time.sleep(.5); geo0 = pg.evaluate(GEO); red_vbh = pg.evaluate(VBH, 1); allerr += e; c.close()
             line.append(f'reduced: residue {red_res}, hidden {len(red_vbh)}')
-            # motion läbikerimine
+            # motion scroll-through
             c, pg, e = ctx(b, eng, w, h); pg.goto(U, wait_until='networkidle'); time.sleep(1.5)
             intro = pg.evaluate("[document.documentElement.classList.contains('mo-intro'), document.documentElement.hasAttribute('data-mo-late')]")
             n0 = len(pg.evaluate(RES)); hero_vbh = pg.evaluate(VBH, 1)
@@ -40,10 +40,10 @@ with sync_playwright() as p:
             dg = [a - b2 for a, b2 in zip(geo1, geo0) if abs(a - b2) > 1]
             line.append(f'intro(mo-intro,late)={intro} hiddenAtLoad {n0} heroHidden {len(hero_vbh)} | end residue {len(res)} {res[:3]} geoDiff {dg} hOverflow {ovf}')
             allerr += e; c.close()
-            # ankur
+            # anchor
             c, pg, e = ctx(b, eng, w, h); pg.goto(U + '#ownership', wait_until='networkidle'); time.sleep(3)
             line.append(f'anchor vbh {pg.evaluate(VBH, .85)} top {pg.evaluate("Math.round(document.querySelector(`#ownership`).getBoundingClientRect().top)")}'); allerr += e; c.close()
-            # menüü + Enquire
+            # menu + Enquire
             c, pg, e = ctx(b, eng, w, h); pg.goto(U, wait_until='networkidle'); time.sleep(1.5)
             pg.evaluate('scrollTo(0, 300)'); time.sleep(1.2)
             pg.click('button.menu'); time.sleep(.6)

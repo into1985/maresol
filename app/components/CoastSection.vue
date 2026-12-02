@@ -1,8 +1,5 @@
 <script setup lang="ts">
-/* Faas 2.3 „Oba and the coast around it", A „Kaks poolt" (kasutaja Photoshopi kavand 2026-11-22).
-   Veerud nagu Homes („Choosing a home"): vasak 1–4 | parem 5–12 püstjoonega. Vasakul pealkiri üleval,
-   lennujaamad all (nimi t-label, aeg t-body — kasutaja: aeg ei saa eraldi suurust ega värvi); paremal foto 16 : 10 + lõigud.
-   Testvariandid (0 kaart, B, C) ja lüliti eemaldatud enne live'i (2026-11-23). Foto ajutine. */
+/* Oba and the coast around it. Columns as in Homes: left 1–4 | right 5–12 with a vertical rule. Left: heading on top, airports at the bottom (name t-label, time t-body); right: 16 : 10 photo + paragraphs. */
 const airports = [
   { name: 'Gazipaşa–Alanya Airport', time: 'About 30 to 45 minutes' },
   { name: 'Antalya Airport', time: 'About two hours' },
@@ -11,7 +8,7 @@ const p1 = 'Just east of central Alanya, Oba is an established residential neigh
 const p2 = 'A promenade follows the beach for walking, running and cycling. Gyms, tennis and padel courts are close by, and the Alanyum shopping centre covers what the local shops do not. Depending on the home, much of this is within walking distance.'
 const note = 'Travel times vary with traffic and property location. Transport from either airport can be arranged.'
 
-/* Faas 5 (MOTION.md, kinnitatud sõnavara): foto K2 · pealkiri · lõigud (teine +.2 s) · lennujaamade plokk tervikuna, igaüks oma triggeril */
+/* Motion: photo · heading · paragraphs (second +.2 s) · airports block as a whole, each on its own trigger */
 const title = ref<HTMLElement | null>(null)
 const photo = ref<HTMLElement | null>(null)
 const p1El = ref<HTMLElement | null>(null)
@@ -46,27 +43,27 @@ useReveal(() => [photoUnit(photo.value!), textUnit([title.value!]), textUnit([p1
 <style scoped>
 p { margin-block: 0; }
 figure { margin: 0; }
-.title-lead { margin-top: var(--title-lead); }   /* base.css väärtus; kohalik p-nullimine kirjutas selle üle */
+.title-lead { margin-top: var(--title-lead); }   /* restores the base.css value; the local p reset overrode it */
 .grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); column-gap: var(--gutter); }
 .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-/* veerud = Homes („Choosing a home"): vasak 1–4, parem 5–12 püstjoone ja --gutter vahega */
+/* columns as in Homes: left 1–4, right 5–12 with a vertical rule and --gutter */
 .a-left { grid-column: 1 / 5; display: flex; flex-direction: column; justify-content: space-between; gap: var(--head-gap); }
 .a-right { grid-column: 5 / 13; padding-left: var(--gutter); border-left: var(--hair) solid var(--rule); }
-.a-photo { aspect-ratio: var(--r-screen); }   /* 16 : 10 (kasutaja 2026-11-22) */
-.rule { display: block; width: var(--head-gap); margin-bottom: var(--title-lead); border-top: var(--hair) solid var(--rule); }   /* = Homes .intro .rule (ülemine vahe tuleb .a-left gap'ist) */
+.a-photo { aspect-ratio: var(--r-screen); }
+.rule { display: block; width: var(--head-gap); margin-bottom: var(--title-lead); border-top: var(--hair) solid var(--rule); }   /* = Homes .intro .rule (the top gap comes from the .a-left gap) */
 .a-air { display: grid; gap: var(--s-1); }
 .a-air + .a-air { margin-top: var(--title-lead); }
 .a-p1 { margin-top: var(--head-gap); }
 
 @media (max-width: 900px) {
   .grid { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
-  .a-right { margin-top: var(--title-gap); }   /* pealkiri → foto: ühine mobiilivahe */
+  .a-right { margin-top: var(--title-gap); }
   .a-photo { aspect-ratio: 4 / 3; }
   .a-info { margin-top: var(--head-gap); }
   .a-left, .a-right { grid-column: 1; }
   .a-right { padding-left: 0; border-left: 0; }
-  /* lennujaamade plokk sektsiooni lõppu, mitte pealkirja alla (kasutaja 2026-11-23): pealkiri → foto + lõigud → lennujaamad */
+  /* mobile: airports block at the end of the section, not under the heading */
   .a-left { display: contents; }
   .a-info { order: 1; }
 }

@@ -1,7 +1,5 @@
 <script setup lang="ts">
-/* 404 / vealeht (2026-11-22). Nuxt kuvab selle iga vea korral; copy on 404 jaoks, muu vea korral sama sõnum.
-   Paigutus privacy-lehe päisest: pealkiri t-display, lause t-lead, link nagu päise „Send an enquiry" (tint + aktsentjoon).
-   Sisu sisukonteineri vasakul joonel, ekraani kõrguses vertikaalselt keskel; päis ja footer samad mis mujal. */
+/* 404 / error page. Nuxt shows it for every error; the copy is for 404, other errors get the same message. Layout from the privacy page header: t-display title, t-lead line, a link like the header “Send an enquiry” (ink + accent line). Content on the container's left line, vertically centred in the viewport; header and footer as elsewhere. */
 import type { NuxtError } from '#app'
 defineProps<{ error: NuxtError }>()
 useHead({ title: 'Page not found | Maresol', meta: [{ name: 'robots', content: 'noindex' }] })
@@ -24,7 +22,7 @@ h1, p { margin: 0; }
 .nf {
   min-height: 100svh;
   display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
-  padding: var(--frame-y) var(--pad-x);   /* ülal ja all sama raam nagu hero'l */
+  padding: var(--frame-y) var(--pad-x);   /* top and bottom frame as in the hero */
 }
 .back {
   margin-top: var(--head-gap); color: var(--ink);

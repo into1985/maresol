@@ -1,12 +1,5 @@
 <script setup lang="ts">
-/* Päis „Telg" (Faas 3 navbari demo A, kinnitatud 2026-11-21) + menüü „Register fotoga" (Faas 3 menüü demo B,
-   kinnitatud 2026-11-21). Desktop (> 900 px): lingid vasakul, Maresoli logo keskel, EN / NO + Contact paremal (avab Glenni kaardi, 2026-11-22; enne Enquire).
-   Kerides (> 80 px) riba kaob, paremasse nurka jääb „Menu"; logo tagasi ainult lehe ülaosas. ≤ 900 px: logo + „Menu".
-   Menüü: täisleht, vasakul foto sektsioonist, kuhu link viib (vahetub päris hiireliigutusel, puhkeolekus aktiivse
-   sektsiooni foto; foto sama kõrge kui tekstiplokk), paremal lingid → Glenn (nimi, kontaktid) → Enquire.
-   Avatult: logo peidus, Menu asemel ainult X (aria-label Close), EN / NO samal real vasakul, kerimine lukus,
-   Esc sulgeb, aktiivne link aktsendiga. Menüülink: brauseri ankruhüpe kohe sihile (AI_KULDREEGLID §17), menüü sulgub.
-   ≤ 900 px täisleht nimekirjana, ilma fotota. Enquire ([data-enquire]) avab EnquiryOverlay; menüü Enquire sulgeb enne menüü. NO = koht. */
+/* Header + menu. Desktop (> 900 px): links on the left, the Maresol logo in the centre, EN / NO + Contact on the right (opens Glenn's card). On scroll (> 80 px) the bar hides and “Menu” stays in the corner; the logo returns only at the top of the page. ≤ 900 px: logo + “Menu”. Menu: full page, on the left a photo of the section the link leads to (changes on real mouse movement, at rest the active section's photo; as tall as the text block), on the right links → Glenn (name, contacts) → Enquire. Open: logo hidden, only X instead of Menu (aria-label Close), EN / NO on the same row on the left, scrolling locked, Esc closes, the active link in accent. A menu link jumps straight to its target and closes the menu. ≤ 900 px a full-page list without the photo. Enquire ([data-enquire]) opens EnquiryOverlay; the menu Enquire closes the menu first. NO is a placeholder. */
 const links = [
   { id: 'memoshome', label: 'Local Partner', src: '/images/content/local-partner.webp' },
   { id: 'alanya', label: 'Alanya', src: '/images/content/alanya-bay.webp' },
@@ -14,18 +7,17 @@ const links = [
   { id: 'buying', label: 'Buying', src: '/images/content/buy-home.webp' },
   { id: 'ownership', label: 'Ownership', src: '/images/content/own-home.webp' },
 ]
-/* alamlehel (nt /privacy-policy) viivad sektsioonilingid avalehe ankrutele */
+/* on subpages (e.g. /privacy-policy) section links point to the home page anchors */
 const route = useRoute()
 const hrefOf = (id: string) => (route.path === '/' ? '' : '/') + '#' + id
-/* logo → selle projekti avaleht; avalehel juba olles viib lehe algusesse */
+/* logo → this site's home page; on the home page it scrolls to the top */
 const toTop = () => { if (route.path === '/') window.scrollTo(0, 0) }
 const open = ref(false)
 const scrolled = ref(false)
 const active = ref('')
 const preview = ref(0)
 
-/* Kontaktikaart (demo /_demo/contact-nav A, kinnitatud 2026-11-22): päise „Contact" avab nupu alla Glenni kaardi.
-   Sulgub: sama nupp, Esc, klõps väljas, kerimine (riba kaob), menüü avamine. Fookus kaardile, sulgemisel tagasi nupule. */
+/* Contact card: the header “Contact” opens Glenn's card under the button. Closes with the same button, Esc, an outside click, scrolling (the bar hides) or opening the menu. Focus moves to the card and back to the button on close. */
 const card = ref(false)
 const trigger = ref<HTMLElement | null>(null)
 const cardEl = ref<HTMLElement | null>(null)
@@ -43,20 +35,19 @@ const onDocClick = (e: MouseEvent) => {
 }
 
 let raf = 0
-/* Riba olek (kasutaja 2026-11-25). Desktop: ülaosas nähtav, alla kerides kaob (DOWN px, jääb Menu), üles kerides tuleb tagasi (UP px) oma taustaga.
-   Ankruhüpe ei ole üles kerimine: pärast linki jääb riba peidetuks. ≤ 900 px riba ei tule, kaasa liigub ainult ringiga Menu. */
+/* Bar state. Desktop: visible at the top, hides on scroll down (DOWN px, Menu stays), returns on scroll up (UP px) with its own background. An anchor jump is not a scroll up: after a link the bar stays hidden. ≤ 900 px the bar never returns, only the Menu ring follows. */
 const UP = 70, DOWN = 12
 let lastY = 0, acc = 0, jump = 0
 const back = ref(false)
 const onHero = ref(false)
 const headEl = ref<HTMLElement | null>(null)
 const onJump = () => { jump = performance.now() + 400 }
-const near: Record<string, string> = { oba: 'alanya', more: 'homes', visit: '', contact: '' }   /* oma lingita sektsioonid */
+const near: Record<string, string> = { oba: 'alanya', more: 'homes', visit: '', contact: '' }   /* sections without their own link */
 const check = () => {
   raf = 0
   const y = Math.max(0, window.scrollY), dy = y - lastY
   lastY = y
-  /* riba kõrgus ja hero toon taustas sõltuvad ainult kerimisest (nagu sticky): üleminek hero päriseks ribaks ilma hüppeta */
+  /* bar height and the hero tone behind it depend only on scroll (like sticky): no jump into the real bar */
   const heroB = Math.max(0, document.querySelector('.hero')?.getBoundingClientRect().bottom ?? 0)
   headEl.value?.style.setProperty('--y', `${y}px`)
   headEl.value?.style.setProperty('--hero-b', `${heroB}px`)
@@ -72,7 +63,7 @@ const check = () => {
   let cur = ''
   for (const e of document.querySelectorAll<HTMLElement>('main section[id]')) if (e.getBoundingClientRect().top <= window.innerHeight * .4) cur = near[e.id] ?? e.id
   active.value = cur
-  /* „Menu" taustatundlik (kasutaja 2026-11-23): nupu keskpunkti all foto või tume pind ([data-dark]) → hele kiri */
+  /* “Menu” adapts to its background: a photo or a dark surface ([data-dark]) under the button centre → light text */
   const m = menuBtn.value?.getBoundingClientRect()
   if (open.value || !m || !m.width) { onDark.value = false; return }
   onHero.value = heroB > m.top + m.height / 2
@@ -86,7 +77,7 @@ const setOpen = (v: boolean) => {
   open.value = v
   if (v) setCard(false, false)
   document.documentElement.style.overflow = v ? 'hidden' : ''
-  if (!v) onScroll()   /* sulgemisel (ka menüühüppel) Menu värv uue tausta järgi */
+  if (!v) onScroll()   /* on close (menu jumps too) the Menu colour follows the new background */
   if (v) { const i = links.findIndex(l => l.id === active.value); preview.value = i < 0 ? 0 : i }
 }
 const onKey = (e: KeyboardEvent) => {
@@ -94,7 +85,7 @@ const onKey = (e: KeyboardEvent) => {
   if (card.value) setCard(false)
   else if (open.value) setOpen(false)
 }
-/* foto vahetub ainult päris hiireliigutusel (mitte paigal kursori alla tulnud lingil) */
+/* the photo changes only on real mouse movement (not when a link moves under a still cursor) */
 let last = { x: -1, y: -1 }
 const hover = (i: number, e: PointerEvent) => {
   if (e.pointerType !== 'mouse' || (e.clientX === last.x && e.clientY === last.y)) return
@@ -167,18 +158,16 @@ onBeforeUnmount(() => { window.removeEventListener('scroll', onScroll); window.r
 p, figure { margin: 0; }
 a { color: inherit; }
 
-/* ---------- päis: ankurdub hero raami servadele (--edge), mitte sisukonteinerile.
-   Raam ≤ --hero-max nagu hero (kasutaja 2026-11-22, projekti erand: suurel ekraanil avavaade ühe tervikuna) ---------- */
+/* ---------- Header: anchors to the hero frame edges (--edge), not the content container. Frame ≤ --hero-max like the hero (on large screens the opening view stays one composition) ---------- */
 .site-header {
   position: fixed; inset-inline: 0; top: 0; z-index: var(--z-header);
   max-width: var(--hero-max); margin-inline: auto;
-  /* kerides kitsam: viimased pikslid lehe alguses liiguvad koos lehega */
+  /* scrolled: tighter; the last pixels at the page start move with the page */
   padding: calc(var(--bar-tight) + clamp(0px, var(--bar-top) - var(--bar-tight) - var(--y, 0px), var(--bar-top) - var(--bar-tight))) var(--edge);
   display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; column-gap: var(--gutter);
-  pointer-events: none;   /* riba tühi ala ei blokeeri lehte; elemendid ise klikitavad */
+  pointer-events: none;   /* the bar's empty area does not block the page; the items stay clickable */
 }
-/* üles kerides tagasi tulnud riba taust: lehe toon täislaiuses, hero all hero toon täpselt hero alaservani.
-   Üks kiht: kahe kihi korraga tuhmudes kumas heledam lehe toon hero kohal läbi */
+/* background of the returning bar: the page tone at full width, over the hero the hero tone exactly down to the hero bottom. One layer: with two fading layers the lighter page tone shone through over the hero */
 .site-header::before {
   content: ''; position: absolute; z-index: -1; top: 0; left: 50%; width: 100vw; height: 100%; translate: -50% 0;
   background: linear-gradient(var(--surface) var(--hero-b, 0px), var(--ground) var(--hero-b, 0px));
@@ -194,15 +183,15 @@ a { color: inherit; }
 .actions { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: var(--gutter); }
 .lang { display: flex; gap: var(--s-2); color: var(--soft); }
 .lang a[aria-current] { color: var(--ink); }
-/* navbari hover (kasutaja 2026-11-23): sildi rull (RollText) + kiri sujuvalt aktsendiks; aktiivsel lingil hoverit ega klikikursorit pole */
+/* navbar hover: label roll (RollText) + the text eases to accent; no hover or pointer on the active link */
 .links a, .lang a, .trigger, .menu { transition: color var(--dur-line) var(--ease-ui); }
 .links a[aria-current], .lang a[aria-current] { cursor: default; }
 @media (hover: hover) and (pointer: fine) { :is(.links a, .lang a, .trigger, .menu):not([aria-current]):hover { color: var(--accent); } }
-/* kontakt: tekstilink nagu vasakpoolsed lingid; avatult aktsent */
+/* contact: a text link like the left links; accent when open */
 .contact { position: relative; }
 .trigger { min-height: var(--hit); padding-inline: var(--s-2); margin-right: calc(-1 * var(--s-2)); color: var(--ink); }
 .trigger[aria-expanded="true"] { color: var(--accent); }
-/* kaart nupu all, parem serv = nupu parem serv */
+/* card under the button, right edge = the button's right edge */
 .card {
   position: absolute; top: calc(100% + var(--s-3)); right: 0;
   width: min(calc(100vw - 2 * var(--edge)), calc(var(--sheet-w) * .8));
@@ -217,68 +206,68 @@ a { color: inherit; }
 .card-photo img { object-position: 50% 20%; }
 .card-body { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; }
 .role { margin-top: var(--s-1); }
-/* päring tekstitegevusena: hero Enquire jääb ainus kastiga nupp */
-.send { margin-top: var(--head-gap); min-height: var(--hit); color: var(--ink); }   /* joon ja hover: base.css .u-link */
-@media (hover: hover) and (pointer: fine) { .send:hover { color: var(--accent); } }   /* scoped .send värv kirjutas .u-link:hover üle */
+/* enquiry as a text action: the hero Enquire stays the only boxed button */
+.send { margin-top: var(--head-gap); min-height: var(--hit); color: var(--ink); }   /* line and hover: base.css .u-link */
+@media (hover: hover) and (pointer: fine) { .send:hover { color: var(--accent); } }   /* the scoped .send colour overrode .u-link:hover */
 .menu { grid-column: 3; justify-self: end; display: inline-flex; opacity: 0; visibility: hidden; align-items: center; justify-content: center; min-height: var(--hit); min-width: var(--hit); padding-inline: var(--s-2); margin-right: calc(-1 * var(--s-2)); }
-/* fotol / aktsendiribal hele; hover jääb heledaks (aktsent kaoks fotole), tagasiside annab rull */
+/* on a photo / the accent band: light; the hover stays light (accent would vanish on the photo), the roll gives the feedback */
 .site-nav .menu.on-dark, .site-nav .menu.on-dark:hover { color: var(--on-accent); }
 .x { width: var(--icon); height: var(--icon); fill: none; stroke: currentColor; stroke-width: 1.5; }
 .links a[aria-current], .list a[aria-current] { color: var(--accent); }
 
-/* kerides: riba kaob, jääb ainult Menu; Menu ja Contact vahetuvad järjest (tulija --dur-swap hiljem) */
+/* scrolled: the bar hides, only Menu remains; Menu and Contact swap in sequence (the incoming one --dur-swap later) */
 .is-scrolled .links, .is-scrolled .logo, .is-scrolled .actions { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity var(--dur-ui) var(--ease-ui), visibility 0s linear var(--dur-ui); }
 .is-scrolled .menu, .is-open .menu { opacity: 1; visibility: visible; transition: opacity var(--dur-ui) var(--ease-ui) var(--dur-swap), color var(--dur-line) var(--ease-ui), visibility 0s linear var(--dur-swap); }
 .is-back .links, .is-back .logo, .is-back .actions { transition: opacity var(--dur-ui) var(--ease-ui) var(--dur-swap), visibility 0s linear var(--dur-swap); }
-/* avatud menüüs logo peidus, ainult X; EN / NO X-iga samal real vasakul */
+/* open menu: logo hidden, only X; EN / NO on the X row on the left */
 .is-open .logo { opacity: 0; visibility: hidden; pointer-events: none; }
 .open-lang { grid-column: 1; justify-self: start; min-height: var(--hit); align-items: center; display: none; }
 .is-open .open-lang { display: flex; }
 
-/* ---------- menüü: täisleht, tuhmub sisse tervikuna ---------- */
+/* ---------- Menu: full page, fades in as a whole ---------- */
 .panel {
   position: fixed; inset: 0; z-index: var(--z-overlay);
   background: var(--ground);
   display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); column-gap: var(--gutter); align-items: center; align-content: center;
-  padding: calc(var(--bar-top) + var(--bar-h) + var(--gap)) var(--pad-x);   /* sisu algab X-rea alt, mahub madalasse aknasse */
+  padding: calc(var(--bar-top) + var(--bar-h) + var(--gap)) var(--pad-x);   /* content starts below the X row and fits a short window */
   overflow: auto;
   opacity: 0; visibility: hidden; transition: opacity var(--dur-out) var(--ease-ui), visibility 0s linear var(--dur-out);
 }
 .is-open .panel { opacity: 1; visibility: visible; transition: opacity var(--dur-in) var(--ease-ui), visibility 0s linear; }
-/* Faas 5: foto ja lingiplokk tõusevad koos (mitte link haaval); sulgemisel ainult tuhmumine, tõus nullitakse pärast seda */
+/* motion: the photo and the link block rise together (not link by link); closing only fades, the rise resets after that */
 .panel-photo, .panel-body { translate: 0 var(--ov-rise); transition: translate 0s linear var(--dur-out); }
 .is-open .panel-photo, .is-open .panel-body { translate: none; transition: translate var(--dur-in) var(--ease-ui); }
-/* foto sama kõrge kui tekstiplokk: ülaserv = esimene link, alaserv = Enquire */
+/* photo as tall as the text block: top = first link, bottom = Enquire */
 .panel-photo { grid-column: 1 / 6; align-self: stretch; position: relative; }
 .panel-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity var(--dur-ui) var(--ease-ui); }
 .panel-photo img.is-on { opacity: 1; }
 .panel-body { grid-column: 7 / 13; }
 .list { display: flex; flex-direction: column; }
 .list a { text-decoration: none; align-self: flex-start; transition: color var(--dur-line) var(--ease-ui), translate var(--dur-line) var(--ease-ui); }
-/* hover (kasutaja 2026-11-23): kiri sujuvalt --soft ja veidi paremale; aktiivsel lingil hoverit ega klikikursorit pole */
+/* hover: the text eases to --soft and shifts slightly right; no hover or pointer on the active link */
 .list a[aria-current] { cursor: default; }
 @media (hover: hover) and (pointer: fine) { .list a:not([aria-current]):hover { color: var(--soft); translate: var(--menu-shift) 0; } }
-/* vahed tokenitest: lingid → Glenn --head-gap, nimi → kontaktid --title-lead, kontaktid → Enquire --head-gap */
+/* spacing from tokens: links → Glenn --head-gap, name → contacts --title-lead, contacts → Enquire --head-gap */
 .foot { display: flex; flex-direction: column; align-items: flex-start; gap: var(--head-gap); margin-top: var(--head-gap); }
 .title-lead { margin-top: var(--title-lead); }
 .reach { display: flex; flex-direction: column; align-items: flex-start; }
-/* joon ja hover: base.css .u-link */
+/* line and hover: base.css .u-link */
 
 @media (max-width: 900px) {
-  .site-header { grid-template-columns: auto minmax(0, 1fr) auto; padding-block: calc(var(--bar-top) + var(--bar-ring)) var(--bar-top); }   /* ringi ülemine vahe = parem vahe */
+  .site-header { grid-template-columns: auto minmax(0, 1fr) auto; padding-block: calc(var(--bar-top) + var(--bar-ring)) var(--bar-top); }   /* ring top gap = right gap */
   .links, .actions { display: none; }
   .logo { grid-column: 1; }
   .menu, .is-scrolled .menu, .is-open .menu { position: relative; isolation: isolate; opacity: 1; visibility: visible; transition: color var(--dur-line) var(--ease-ui); }
-  /* kaasa liikuva Menu ring (kasutaja 2026-11-25): kiri püsib paigal, ring ilmub selle ümber; hero pinnal (--surface) lehe toonis, et eristuks */
+  /* the following Menu ring: the label stays put and the ring appears around it; on the hero surface (--surface) it uses the page tone to stand out */
   .menu::before {
     content: ''; position: absolute; z-index: -1; left: 50%; top: 50%; width: var(--menu-ring); height: var(--menu-ring); translate: -50% -50%;
     border-radius: 50%; background: var(--surface); opacity: 0; transition: opacity var(--dur-ui) var(--ease-ui), background-color var(--dur-ui) var(--ease-ui);
   }
   .is-hero .menu::before { background: var(--ground); }
   .is-scrolled:not(.is-open) .menu::before { opacity: 1; }
-  .site-nav .menu.on-dark, .site-nav .menu.on-dark:hover { color: var(--ink); }   /* kirja taust on ring */
+  .site-nav .menu.on-dark, .site-nav .menu.on-dark:hover { color: var(--ink); }   /* the label's background is the ring */
   .panel { display: block; padding: var(--frame-y) var(--edge) var(--gap); }
   .panel-photo { display: none; }
-  .list a { padding-block: var(--menu-pad); }   /* lingid õhulisemad, suurem klikipind (kasutaja 2026-11-23) */
+  .list a { padding-block: var(--menu-pad); }   /* airier links, larger hit area */
 }
 </style>
